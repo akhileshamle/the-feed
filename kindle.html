@@ -23,7 +23,28 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sun 29 Nov, 06:05</p>
+<p class="when">Updated Sun 29 Nov, 11:15</p>
+<h2>physics</h2>
+<p class="when">Sun 29 Nov, 11:15</p>
+<h3>Sunday: Signal vs. noise, σ/√N</h3>
+<p><b>The idea:</b> Any single data point mixes real change with random variation. Averaging N points shrinks the random part by √N, so the signal gets easier to see. Judge trends, not single readings, and know how much noise is normal before you react.</p>
+<p><b>Question:</b> Your side project averages 50 signups a day, with a day-to-day spread (σ) of 10. The last 4 days averaged 56. Is that a real improvement? Roughly how many days of data would you need to trust a +6 shift?</p>
+<p><b>Weekly recap (Mon-Sat):</b></p>
+<ul>
+<li><b>Mon, Fermi:</b> size it to the nearest order of magnitude (N = a × b × c).</li>
+<li><b>Tue, Dimensional analysis:</b> check the units on both sides of any claim.</li>
+<li><b>Wed, Conservation:</b> ask "where did it go?" (time, money, attention).</li>
+<li><b>Thu, F = ma:</b> find the force and the inertia in any change.</li>
+<li><b>Fri, Feedback loops:</b> k&gt;0 compounds, k&lt;0 stabilizes.</li>
+<li><b>Sat, Entropy and stability:</b> maintenance costs energy, and robust beats fragile.</li>
+</ul>
+<p><b>Which one did I actually use this week?</b></p>
+<p><b>2-minute exercise:</b> Pick one number you track (steps, spend, build time). Write its last 5 values. Estimate the average and the typical swing. Then decide what size of change would count as a real signal rather than noise.</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>The standard error of a 4-day average is σ/√N = 10/√4 = 5. A +6 shift is about 1.2 standard errors, which is well within normal noise, so it's not convincing. To see +6 at about 2 standard errors, you need σ/√N ≈ 3, so √N ≈ 3.3 and N ≈ 11 days. Keep measuring before you credit whatever you changed.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Sun 29 Nov, 06:05</p>
 <h3>Sunday: Engineering judgment (reviewing a Swift 6 migration PR)</h3>
@@ -97,38 +118,6 @@ final class TokenStore: Sendable {
         queue = nxt
     return semesters if taken == n else -1</pre>
 <p><b>Complexity:</b> Time O(n + E), since each node and edge is processed once. Space O(n + E) for the adjacency list, in-degrees, and queue. The target is linear in the size of the graph.</p>
-<hr>
-<h2>math</h2>
-<p class="when">Sat 28 Nov, 11:25</p>
-<h3>Saturday: the 37% rule</h3>
-<p>For a one-way choice (you can't go back), look at the first 37% of options without picking any. Then take the first option that beats everything you saw in that window. This gives roughly a 37% chance of landing the single best option, far better than random.</p>
-<p><b>Problem:</b> You are viewing 19 flats in one day. Each owner wants a yes or no on the spot, and a rejected flat is gone. You score each flat out of 100. The first ones you see score:</p>
-<p>62, 71, 58, 80, 66, 74, 69</p>
-<p>After that, the flats come in this order: 68, 77, 79, 84, 90, 73, ...</p>
-<ol>
-<li>How many flats do you view without committing?</li>
-<li>Which flat (by viewing number) do you take, and what is its score?</li>
-</ol>
-<p><b>Try it first</b></p>
-<ul>
-<li>Multiply 19 by 0.37 and round to a whole flat.</li>
-<li>The observation phase sets your bar: find the best score in it.</li>
-<li>After that, ignore anything that doesn't beat the bar, and stop at the first that does.</li>
-</ul>
-<p><b>Why it matters:</b> Hiring, house hunting, and picking a parking spot all have this shape. A fixed rule for when to stop looking beats deciding by gut feel as you go.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ol>
-<li>0.37 × 19 = 7.03, so observe the first <b>7</b> flats.</li>
-<li>The best of those 7 is <b>80</b>. Then:</li>
-</ol>
-<ul>
-<li>Flat 8 (68): below 80, skip.</li>
-<li>Flat 9 (77): below 80, skip.</li>
-<li>Flat 10 (79): below 80, skip.</li>
-<li>Flat 11 (84): beats 80, take it.</li>
-</ul>
-<p>You take <b>flat 11, scoring 84</b>. The 90 at flat 12 is never seen, which is the cost of the rule: it only gives about a 37% chance of the very best.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
