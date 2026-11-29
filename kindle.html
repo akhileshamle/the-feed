@@ -23,7 +23,36 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sun 29 Nov, 11:25</p>
+<p class="when">Updated Sun 29 Nov, 14:00</p>
+<h2>dsa</h2>
+<p class="when">Sun 29 Nov, 14:00</p>
+<h3>Sunday: Dynamic Programming (1D)</h3>
+<p><b>When to reach for it:</b> The best answer for a prefix (or suffix) of a sequence depends on a few smaller prefixes, and the same subproblems keep recurring.</p>
+<p><b>Problem: Minimum Cost for Tickets</b> You are given a sorted list of days (1 to 365) on which you travel. A 1-day, 7-day, and 30-day pass cost <code>costs[0]</code>, <code>costs[1]</code>, <code>costs[2]</code>. A pass bought on day <code>d</code> covers <code>d</code> through <code>d+k-1</code>. Return the minimum cost to cover every travel day.</p>
+<p>Example: <code>days = [1,4,6,7,8,20]</code>, <code>costs = [2,7,15]</code> → <code>11</code></p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force?</li>
+<li>What is the key observation?</li>
+<li>What time and space should you target?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> Brute force tries all three pass choices at every travel day, which is exponential (3^n). The key observation is that the cost to cover everything up to day <code>d</code> depends only on the cost up to earlier days: <code>d-1</code>, <code>d-7</code>, or <code>d-30</code>. Define <code>dp[d]</code> as the minimum cost to cover all travel days up to and including day <code>d</code>. On a non-travel day nothing is needed, so <code>dp[d] = dp[d-1]</code>. On a travel day, take the cheapest pass that ends on <code>d</code>, added to the cost before that pass began. Clamp indices at 0.</p>
+<pre>travel = set(days)
+dp = [0] * (days[-1] + 1)
+for d in range(1, days[-1] + 1):
+    if d not in travel:
+        dp[d] = dp[d-1]
+    else:
+        dp[d] = min(
+            dp[d-1]           + costs[0],
+            dp[max(0, d-7)]   + costs[1],
+            dp[max(0, d-30)]  + costs[2],
+        )
+return dp[days[-1]]</pre>
+<p><b>Complexity:</b> Time O(D) and space O(D), where D is the last travel day (at most 365). Space can drop to O(30) with a rolling window, or you can index by travel day instead of calendar day to get O(n).</p>
+<hr>
 <h2>math</h2>
 <p class="when">Sun 29 Nov, 11:25</p>
 <h3>Sunday: Patterns (constant differences = linear, constant ratios = exponential)</h3>
@@ -70,42 +99,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <hr class="ans">
 <h3>Answer</h3>
 <p>The standard error of a 4-day average is σ/√N = 10/√4 = 5. A +6 shift is about 1.2 standard errors, which is well within normal noise, so it's not convincing. To see +6 at about 2 standard errors, you need σ/√N ≈ 3, so √N ≈ 3.3 and N ≈ 11 days. Keep measuring before you credit whatever you changed.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Sun 29 Nov, 06:05</p>
-<h3>Sunday: Engineering judgment (reviewing a Swift 6 migration PR)</h3>
-<p><b>Why this matters:</b> Code review is where a team's standards are actually enforced, and a migration PR sets the pattern that dozens of follow-up PRs will copy. If you approve a shortcut on the first one, it becomes the default.</p>
-<p><b>Scenario:</b> A mid-level engineer opens a PR that flips the <code>Networking</code> module to Swift 6 language mode. It compiles cleanly, but it does so by adding 40 <code>@unchecked Sendable</code> conformances, mostly on classes holding mutable state. The release branch cuts Wednesday. Product wants the migration "done this quarter," and the engineer is visibly proud of getting it green.</p>
-<p><b>Recall first:</b></p>
-<ol>
-<li>What does <code>@unchecked Sendable</code> actually promise, and who verifies it afterwards?</li>
-<li>Is the language-mode flip itself on the critical path for Wednesday?</li>
-<li>What would you do and why, including how you deliver the feedback?</li>
-</ol>
-<p>---</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Split the PR and approve part of it.</p>
-<ul>
-<li>Merge the honest parts now: value types that are genuinely <code>Sendable</code>, and <code>@MainActor</code> annotations.</li>
-<li>Keep the module in Swift 5 mode with complete concurrency checking as warnings.</li>
-<li>Replace <code>@unchecked</code> with real synchronization (or an actor) class by class, with a ticket and an owner for each.</li>
-<li>The language-mode flip isn't a release requirement, so it can land after the cut.</li>
-</ul>
-<p><b>Rejected:</b></p>
-<ul>
-<li><i>Approve with a TODO.</i> <code>@unchecked</code> silences the checker permanently, so the compiler never revisits those types and the TODO rots.</li>
-<li><i>Block until everything is fixed.</i> This stalls the migration and teaches the author that review is a wall, not a collaborator.</li>
-</ul>
-<p><b>Main risk:</b> Hidden data races that already ship today stay unflagged during the transition. The checking-as-warnings step keeps them visible.</p>
-<p><b>Common mistake:</b> Leaving 40 line comments. Write one structural comment that explains the rule ("<code>@unchecked</code> needs a written justification of the invariant"), then pair with the author on the first two conversions.</p>
-<pre>import Synchronization // iOS 18+
-
-final class TokenStore: Sendable {
-    private let token = Mutex&lt;String?&gt;(nil)
-    func set(_ t: String) { token.withLock { $0 = t } }
-    var current: String? { token.withLock { $0 } }
-}</pre>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
