@@ -23,7 +23,24 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 30 Nov, 06:05</p>
+<p class="when">Updated Mon 30 Nov, 11:15</p>
+<h2>physics</h2>
+<p class="when">Mon 30 Nov, 11:15</p>
+<h3>Monday: Fermi estimation (N = a × b × c ...)</h3>
+<p><b>The idea:</b> Break a big, fuzzy question into a few small factors you can guess. Multiply them, and errors partly cancel, so you land within about 10x of the truth. That is usually enough to decide whether something is worth pursuing.</p>
+<p><b>Question:</b> Roughly how many cups of coffee does a city of 1 million people drink in a year?</p>
+<p><b>Application (money):</b> Before a side project, estimate revenue as N = customers reachable × % who convert × price × purchases per year. If even your optimistic guess gives $2,000 a year, you know it won't replace a salary and can decide on that basis, or choose a different goal for it, before building anything.</p>
+<p><b>2-minute exercise:</b> Estimate how many hours you spend on your phone per year. Write down hours per day × 365. Then check your phone's screen-time report and note the gap. Was it off by 2x or by 10x?</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Share of people who drink coffee: ~50% of 1,000,000 = 500,000</li>
+<li>Cups per drinker per day: ~2</li>
+<li>Days per year: ~365 (use 400 for easy math)</li>
+</ul>
+<p>N ≈ 500,000 × 2 × 365 ≈ 365,000,000, so about <b>3.5 × 10⁸ cups per year</b>, roughly 350 million. Anything between 100 million and 1 billion is a good Fermi answer.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Mon 30 Nov, 06:05</p>
 <h3>Monday: Swift internals (copy-on-write through containers)</h3>
@@ -80,32 +97,6 @@ for d in range(1, days[-1] + 1):
         )
 return dp[days[-1]]</pre>
 <p><b>Complexity:</b> Time O(D) and space O(D), where D is the last travel day (at most 365). Space can drop to O(30) with a rolling window, or you can index by travel day instead of calendar day to get O(n).</p>
-<hr>
-<h2>math</h2>
-<p class="when">Sun 29 Nov, 11:25</p>
-<h3>Sunday: Patterns (constant differences = linear, constant ratios = exponential)</h3>
-<p>If a quantity changes by the same amount each step, it is linear. If it changes by the same percentage each step, it is exponential, and it starts slowly but eventually overtakes any linear trend.</p>
-<p><b>Problem:</b> Two logging services both cost <b>$200</b> in month 0.</p>
-<ul>
-<li>Service A's bill rises by <b>$60</b> every month.</li>
-<li>Service B's bill rises by <b>20%</b> every month.</li>
-</ul>
-<p>In which month does B's bill first exceed A's, and what are the two bills that month?</p>
-<p><b>Try it first</b></p>
-<ul>
-<li>Write each bill for months 0, 1, 2 and decide which pattern is a difference and which is a ratio.</li>
-<li>A in month n is 200 + 60n. B in month n is 200 × 1.2ⁿ.</li>
-<li>B starts out cheaper. Keep going until it isn't, and round to the nearest dollar.</li>
-</ul>
-<p><b>Why it matters:</b> Early on, exponential growth looks tame, and it is easy to budget for it as if it were linear until it overtakes the plan.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>A: 200 + 60n</li>
-<li>B: 200 × 1.2ⁿ</li>
-</ul>
-<p>| Month | A | B | |---|---|---| | 0 | 200 | 200 | | 1 | 260 | 240 | | 2 | 320 | 288 | | 3 | 380 | 345.60 | | 4 | 440 | 414.72 | | 5 | 500 | 497.66 | | 6 | 560 | 597.20 |</p>
-<p>B first exceeds A in <b>month 6</b>: B ≈ <b>$597</b> against A = <b>$560</b>. In month 5 it was a near miss ($498 against $500). After that, B pulls away: its next increase is about $119 against A's $60.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
