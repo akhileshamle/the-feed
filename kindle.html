@@ -23,7 +23,35 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sun 29 Nov, 14:00</p>
+<p class="when">Updated Mon 30 Nov, 06:05</p>
+<h2>ios</h2>
+<p class="when">Mon 30 Nov, 06:05</p>
+<h3>Monday: Swift internals (copy-on-write through containers)</h3>
+<p><b>Why it matters:</b> Copy-on-write is only cheap while the buffer stays uniquely referenced, and a slightly wrong mutation pattern can make every append copy the whole array. At scale this shows up as quadratic CPU and allocator churn that profiles as "slow <code>Array.append</code>" rather than as a design bug.</p>
+<p><b>Scenario:</b> An analytics pipeline buckets events into <code>[String: [Event]]</code> keyed by session ID, at about 50k events/sec. Snapshots of the whole dictionary go to a background uploader, so value semantics are required: no shared mutable state and no locks on the hot path. Instruments shows <code>swift_arrayInitWithCopy</code> dominating. The current code is:</p>
+<pre>var bucket = buckets[id] ?? []
+bucket.append(event)
+buckets[id] = bucket</pre>
+<p><b>Recall first:</b></p>
+<ol>
+<li>Why does this copy the array on every append, even when no snapshot is outstanding?</li>
+<li>Which dictionary accessor lets the mutation happen in place, and what makes that possible?</li>
+<li>What would you do and why?</li>
+</ol>
+<p>---</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Mutate through the dictionary's <code>_modify</code> accessor so the array's buffer stays uniquely referenced:</p>
+<pre>buckets[id, default: []].append(event)</pre>
+<p>The original code copies because <code>bucket</code> and the dictionary's storage both hold a reference to the same buffer. That makes <code>append</code> see a non-unique buffer and copy all n elements. The <code>default:</code> subscript (and <code>buckets[id]?.append</code>) yields the stored value in place through a coroutine, so there is one reference and no copy. Appends stay amortized O(1).</p>
+<p><b>Rejected alternatives:</b></p>
+<ul>
+<li><b>Wrapping each bucket in a <code>final class</code>:</b> This removes the copies but breaks snapshot isolation. You would need locks or deep copies at snapshot time.</li>
+<li><b><code>removeValue</code>, mutate, reinsert:</b> This restores uniqueness but adds hashing and rehash churn for each event.</li>
+</ul>
+<p><b>Main risk:</b> A snapshot taken mid-burst legitimately forces one copy per touched bucket on the next append. That is correct and bounded, but if snapshots are frequent, the cost is about the size of the live data each time. Measure snapshot frequency against bucket size.</p>
+<p><b>Common mistake:</b> Assuming <code>if var b = dict[k]</code> or a local <code>let</code> binding is free. Any second live reference, including one captured in a closure or held by an <code>inout</code> alias you forgot about, defeats uniqueness silently.</p>
+<hr>
 <h2>dsa</h2>
 <p class="when">Sun 29 Nov, 14:00</p>
 <h3>Sunday: Dynamic Programming (1D)</h3>
@@ -78,27 +106,6 @@ return dp[days[-1]]</pre>
 </ul>
 <p>| Month | A | B | |---|---|---| | 0 | 200 | 200 | | 1 | 260 | 240 | | 2 | 320 | 288 | | 3 | 380 | 345.60 | | 4 | 440 | 414.72 | | 5 | 500 | 497.66 | | 6 | 560 | 597.20 |</p>
 <p>B first exceeds A in <b>month 6</b>: B ≈ <b>$597</b> against A = <b>$560</b>. In month 5 it was a near miss ($498 against $500). After that, B pulls away: its next increase is about $119 against A's $60.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Sun 29 Nov, 11:15</p>
-<h3>Sunday: Signal vs. noise, σ/√N</h3>
-<p><b>The idea:</b> Any single data point mixes real change with random variation. Averaging N points shrinks the random part by √N, so the signal gets easier to see. Judge trends, not single readings, and know how much noise is normal before you react.</p>
-<p><b>Question:</b> Your side project averages 50 signups a day, with a day-to-day spread (σ) of 10. The last 4 days averaged 56. Is that a real improvement? Roughly how many days of data would you need to trust a +6 shift?</p>
-<p><b>Weekly recap (Mon-Sat):</b></p>
-<ul>
-<li><b>Mon, Fermi:</b> size it to the nearest order of magnitude (N = a × b × c).</li>
-<li><b>Tue, Dimensional analysis:</b> check the units on both sides of any claim.</li>
-<li><b>Wed, Conservation:</b> ask "where did it go?" (time, money, attention).</li>
-<li><b>Thu, F = ma:</b> find the force and the inertia in any change.</li>
-<li><b>Fri, Feedback loops:</b> k&gt;0 compounds, k&lt;0 stabilizes.</li>
-<li><b>Sat, Entropy and stability:</b> maintenance costs energy, and robust beats fragile.</li>
-</ul>
-<p><b>Which one did I actually use this week?</b></p>
-<p><b>2-minute exercise:</b> Pick one number you track (steps, spend, build time). Write its last 5 values. Estimate the average and the typical swing. Then decide what size of change would count as a real signal rather than noise.</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>The standard error of a 4-day average is σ/√N = 10/√4 = 5. A +6 shift is about 1.2 standard errors, which is well within normal noise, so it's not convincing. To see +6 at about 2 standard errors, you need σ/√N ≈ 3, so √N ≈ 3.3 and N ≈ 11 days. Keep measuring before you credit whatever you changed.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
