@@ -23,7 +23,28 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 30 Nov, 11:15</p>
+<p class="when">Updated Mon 30 Nov, 11:25</p>
+<h2>math</h2>
+<p class="when">Mon 30 Nov, 11:25</p>
+<h3>Monday: Expected Value</h3>
+<p>Expected value is the average outcome you'd get if you repeated a decision many times. Multiply each outcome's payoff by its probability, then add them up.</p>
+<p><b>Problem:</b> Your team is deciding whether to build a feature that could win a big customer. It costs $30,000 to build. There is a 20% chance the customer signs a $120,000 contract, a 30% chance they sign a smaller $50,000 contract, and a 50% chance they sign nothing. Is building worth it in expected terms, and by how much?</p>
+<p><b>Try it first:</b></p>
+<ul>
+<li>List the three outcomes with their probabilities. Check that the probabilities add to 1.</li>
+<li>Compute the expected revenue before thinking about cost.</li>
+<li>Subtract the build cost from the expected revenue, not from each contract separately (or do it separately, and the result should match).</li>
+</ul>
+<p><b>Why it matters:</b> Many decisions with uncertain payoffs, such as launching a product, taking a job, or buying insurance, come down to whether the probability-weighted gain beats the certain cost.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Expected revenue = 0.20 × 120,000 + 0.30 × 50,000 + 0.50 × 0 = 24,000 + 15,000 + 0 = <b>$39,000</b></li>
+<li>Expected profit = 39,000 − 30,000 = <b>+$9,000</b></li>
+<li>Check by outcome: (0.20 × 90,000) + (0.30 × 20,000) + (0.50 × −30,000) = 18,000 + 6,000 − 15,000 = $9,000 ✓</li>
+</ul>
+<p>Building is worth it on average, but half the time you lose $30,000, so it only makes sense if you can absorb that loss.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Mon 30 Nov, 11:15</p>
 <h3>Monday: Fermi estimation (N = a × b × c ...)</h3>
@@ -68,35 +89,6 @@ buckets[id] = bucket</pre>
 </ul>
 <p><b>Main risk:</b> A snapshot taken mid-burst legitimately forces one copy per touched bucket on the next append. That is correct and bounded, but if snapshots are frequent, the cost is about the size of the live data each time. Measure snapshot frequency against bucket size.</p>
 <p><b>Common mistake:</b> Assuming <code>if var b = dict[k]</code> or a local <code>let</code> binding is free. Any second live reference, including one captured in a closure or held by an <code>inout</code> alias you forgot about, defeats uniqueness silently.</p>
-<hr>
-<h2>dsa</h2>
-<p class="when">Sun 29 Nov, 14:00</p>
-<h3>Sunday: Dynamic Programming (1D)</h3>
-<p><b>When to reach for it:</b> The best answer for a prefix (or suffix) of a sequence depends on a few smaller prefixes, and the same subproblems keep recurring.</p>
-<p><b>Problem: Minimum Cost for Tickets</b> You are given a sorted list of days (1 to 365) on which you travel. A 1-day, 7-day, and 30-day pass cost <code>costs[0]</code>, <code>costs[1]</code>, <code>costs[2]</code>. A pass bought on day <code>d</code> covers <code>d</code> through <code>d+k-1</code>. Return the minimum cost to cover every travel day.</p>
-<p>Example: <code>days = [1,4,6,7,8,20]</code>, <code>costs = [2,7,15]</code> → <code>11</code></p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force?</li>
-<li>What is the key observation?</li>
-<li>What time and space should you target?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force tries all three pass choices at every travel day, which is exponential (3^n). The key observation is that the cost to cover everything up to day <code>d</code> depends only on the cost up to earlier days: <code>d-1</code>, <code>d-7</code>, or <code>d-30</code>. Define <code>dp[d]</code> as the minimum cost to cover all travel days up to and including day <code>d</code>. On a non-travel day nothing is needed, so <code>dp[d] = dp[d-1]</code>. On a travel day, take the cheapest pass that ends on <code>d</code>, added to the cost before that pass began. Clamp indices at 0.</p>
-<pre>travel = set(days)
-dp = [0] * (days[-1] + 1)
-for d in range(1, days[-1] + 1):
-    if d not in travel:
-        dp[d] = dp[d-1]
-    else:
-        dp[d] = min(
-            dp[d-1]           + costs[0],
-            dp[max(0, d-7)]   + costs[1],
-            dp[max(0, d-30)]  + costs[2],
-        )
-return dp[days[-1]]</pre>
-<p><b>Complexity:</b> Time O(D) and space O(D), where D is the last travel day (at most 365). Space can drop to O(30) with a rolling window, or you can index by travel day instead of calendar day to get O(n).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
