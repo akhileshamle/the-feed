@@ -23,7 +23,34 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 30 Nov, 11:25</p>
+<p class="when">Updated Mon 30 Nov, 14:00</p>
+<h2>dsa</h2>
+<p class="when">Mon 30 Nov, 14:00</p>
+<h3>Monday: Arrays and hashing</h3>
+<p><b>When to reach for it:</b> When you need fast lookups of "have I seen this?" or range sums, and a nested loop over pairs or subarrays is the obvious but slow approach.</p>
+<p><b>Problem: Contiguous Array.</b> Given a binary array <code>nums</code> of 0s and 1s, return the length of the longest contiguous subarray with an equal number of 0s and 1s.</p>
+<p>Example: <code>nums = [0, 1, 1, 0, 1, 1, 1, 0]</code> → <code>4</code> (subarray <code>[0, 1, 1, 0]</code> or <code>[1, 1, 0, 1]</code>... check which are balanced: <code>[0,1,1,0]</code> at indices 0–3).</p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force, and what does it cost?</li>
+<li>What key observation turns "equal 0s and 1s" into something a hash map can track?</li>
+<li>What time and space should you target?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> Treat each 0 as -1 and each 1 as +1. A subarray is balanced exactly when its sum is 0, which means the prefix sum is the same at its start and end. Keep a map from prefix sum to the first index where it appeared. At each index, if the current prefix sum was seen before at index <code>j</code>, the subarray <code>(j, i]</code> is balanced, so update the best length with <code>i - j</code>. Never overwrite the first index, since earlier means longer.</p>
+<pre>first = {0: -1}
+sum = 0; best = 0
+for i, x in enumerate(nums):
+    sum += 1 if x == 1 else -1
+    if sum in first:
+        best = max(best, i - first[sum])
+    else:
+        first[sum] = i
+return best</pre>
+<p><b>Brute force:</b> check every subarray, O(n²) time with running counts (O(n³) if you recount each one).</p>
+<p><b>Complexity:</b> O(n) time, O(n) space.</p>
+<hr>
 <h2>math</h2>
 <p class="when">Mon 30 Nov, 11:25</p>
 <h3>Monday: Expected Value</h3>
@@ -61,34 +88,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>Days per year: ~365 (use 400 for easy math)</li>
 </ul>
 <p>N ≈ 500,000 × 2 × 365 ≈ 365,000,000, so about <b>3.5 × 10⁸ cups per year</b>, roughly 350 million. Anything between 100 million and 1 billion is a good Fermi answer.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Mon 30 Nov, 06:05</p>
-<h3>Monday: Swift internals (copy-on-write through containers)</h3>
-<p><b>Why it matters:</b> Copy-on-write is only cheap while the buffer stays uniquely referenced, and a slightly wrong mutation pattern can make every append copy the whole array. At scale this shows up as quadratic CPU and allocator churn that profiles as "slow <code>Array.append</code>" rather than as a design bug.</p>
-<p><b>Scenario:</b> An analytics pipeline buckets events into <code>[String: [Event]]</code> keyed by session ID, at about 50k events/sec. Snapshots of the whole dictionary go to a background uploader, so value semantics are required: no shared mutable state and no locks on the hot path. Instruments shows <code>swift_arrayInitWithCopy</code> dominating. The current code is:</p>
-<pre>var bucket = buckets[id] ?? []
-bucket.append(event)
-buckets[id] = bucket</pre>
-<p><b>Recall first:</b></p>
-<ol>
-<li>Why does this copy the array on every append, even when no snapshot is outstanding?</li>
-<li>Which dictionary accessor lets the mutation happen in place, and what makes that possible?</li>
-<li>What would you do and why?</li>
-</ol>
-<p>---</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Mutate through the dictionary's <code>_modify</code> accessor so the array's buffer stays uniquely referenced:</p>
-<pre>buckets[id, default: []].append(event)</pre>
-<p>The original code copies because <code>bucket</code> and the dictionary's storage both hold a reference to the same buffer. That makes <code>append</code> see a non-unique buffer and copy all n elements. The <code>default:</code> subscript (and <code>buckets[id]?.append</code>) yields the stored value in place through a coroutine, so there is one reference and no copy. Appends stay amortized O(1).</p>
-<p><b>Rejected alternatives:</b></p>
-<ul>
-<li><b>Wrapping each bucket in a <code>final class</code>:</b> This removes the copies but breaks snapshot isolation. You would need locks or deep copies at snapshot time.</li>
-<li><b><code>removeValue</code>, mutate, reinsert:</b> This restores uniqueness but adds hashing and rehash churn for each event.</li>
-</ul>
-<p><b>Main risk:</b> A snapshot taken mid-burst legitimately forces one copy per touched bucket on the next append. That is correct and bounded, but if snapshots are frequent, the cost is about the size of the live data each time. Measure snapshot frequency against bucket size.</p>
-<p><b>Common mistake:</b> Assuming <code>if var b = dict[k]</code> or a local <code>let</code> binding is free. Any second live reference, including one captured in a closure or held by an <code>inout</code> alias you forgot about, defeats uniqueness silently.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
