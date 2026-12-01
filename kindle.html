@@ -23,7 +23,20 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Tue 01 Dec, 06:05</p>
+<p class="when">Updated Tue 01 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Tue 01 Dec, 11:15</p>
+<h3>Tuesday: Dimensional analysis, [LHS] = [RHS]</h3>
+<p><b>The idea:</b> Every quantity has units, and both sides of an equation must carry the same ones. If they don't, the claim is wrong or something is missing. Checking units takes seconds and catches errors that look plausible on the surface.</p>
+<p><b>Question:</b> A startup says: "We have 50,000 users and grow 8% a month, so we'll make $400,000 in a year." What units are missing, and is the claim even well formed?</p>
+<p><b>Application (money):</b> A fund advertises "12% return." Per year or total? On what base? Is it before or after fees and inflation? A percentage without a time unit and a base is not a number you can compare. Always ask for "dollars per year per dollar invested."</p>
+<p><b>2-minute exercise:</b> Pick one number from your week, such as a subscription price, a commute, or a savings goal. Rewrite it with full units (for example, $/month, hours/week). Then convert it to a different time unit and check it still makes sense.</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>Users (people) times growth (%/month) gives people/month, not dollars. The claim skips revenue per user, and its time units are mixed (monthly growth, annual revenue).</p>
+<p>A well-formed version: revenue = users × ARPU ($/user/month) × months. For example, 50,000 users × $2/user/month × 12 months = $1.2M with no growth. The $400,000 figure implies roughly $0.67/user/month, but the claim never states that, so it cannot be checked. Growth of 8%/month compounds to about 2.5× over a year, which would change the total, and the claim ignores this. Conclusion: not well formed until ARPU and the time basis are stated.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Tue 01 Dec, 06:05</p>
 <h3>Tuesday: Concurrency — Actor Reentrancy in a Shared Image Cache</h3>
@@ -88,27 +101,6 @@ for i, x in enumerate(nums):
 return best</pre>
 <p><b>Brute force:</b> check every subarray, O(n²) time with running counts (O(n³) if you recount each one).</p>
 <p><b>Complexity:</b> O(n) time, O(n) space.</p>
-<hr>
-<h2>math</h2>
-<p class="when">Mon 30 Nov, 11:25</p>
-<h3>Monday: Expected Value</h3>
-<p>Expected value is the average outcome you'd get if you repeated a decision many times. Multiply each outcome's payoff by its probability, then add them up.</p>
-<p><b>Problem:</b> Your team is deciding whether to build a feature that could win a big customer. It costs $30,000 to build. There is a 20% chance the customer signs a $120,000 contract, a 30% chance they sign a smaller $50,000 contract, and a 50% chance they sign nothing. Is building worth it in expected terms, and by how much?</p>
-<p><b>Try it first:</b></p>
-<ul>
-<li>List the three outcomes with their probabilities. Check that the probabilities add to 1.</li>
-<li>Compute the expected revenue before thinking about cost.</li>
-<li>Subtract the build cost from the expected revenue, not from each contract separately (or do it separately, and the result should match).</li>
-</ul>
-<p><b>Why it matters:</b> Many decisions with uncertain payoffs, such as launching a product, taking a job, or buying insurance, come down to whether the probability-weighted gain beats the certain cost.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>Expected revenue = 0.20 × 120,000 + 0.30 × 50,000 + 0.50 × 0 = 24,000 + 15,000 + 0 = <b>$39,000</b></li>
-<li>Expected profit = 39,000 − 30,000 = <b>+$9,000</b></li>
-<li>Check by outcome: (0.20 × 90,000) + (0.30 × 20,000) + (0.50 × −30,000) = 18,000 + 6,000 − 15,000 = $9,000 ✓</li>
-</ul>
-<p>Building is worth it on average, but half the time you lose $30,000, so it only makes sense if you can absorb that loss.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
