@@ -23,7 +23,29 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Tue 01 Dec, 11:15</p>
+<p class="when">Updated Tue 01 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Tue 01 Dec, 11:25</p>
+<h3>Tuesday: Bayes</h3>
+<p>Posterior odds = prior odds × likelihood ratio. Start with how likely something was before the evidence, then multiply by how much more likely the evidence is if the thing is true than if it is not.</p>
+<p><b>Problem:</b> A secret scanner checks commits. 1 in 200 commits actually contains a leaked API key. The scanner flags 90% of commits that contain a key, and also flags 4.5% of commits that don't. A commit gets flagged. What is the chance it really contains a key?</p>
+<p><b>Try it first:</b></p>
+<ul>
+<li>Write the prior as odds (key : no key), not as a percentage.</li>
+<li>Likelihood ratio = P(flag | key) ÷ P(flag | no key).</li>
+<li>Multiply, then convert odds a:b back to a probability with a ÷ (a + b).</li>
+</ul>
+<p><b>Why it matters:</b> Alerts, medical tests and fraud checks all fire on rare events, so most of what they flag is noise. Judge a signal by its base rate as well as its accuracy.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Prior odds = 1 : 199 (1 in 200 has a key).</li>
+<li>Likelihood ratio = 0.90 ÷ 0.045 = 20.</li>
+<li>Posterior odds = (1/199) × 20 = 20 : 199.</li>
+<li>Probability = 20 ÷ (20 + 199) = 20 ÷ 219 ≈ <b>9.1%</b>.</li>
+</ul>
+<p>Even with a 90% catch rate, about 9 in 10 flags are false alarms.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Tue 01 Dec, 11:15</p>
 <h3>Tuesday: Dimensional analysis, [LHS] = [RHS]</h3>
@@ -74,33 +96,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </ul>
 <p><b>Main risk:</b> Cancellation. The unstructured <code>Task</code> ignores caller cancellation. Track a waiter count per key and cancel only when it drops to zero, using <code>withTaskCancellationHandler</code>.</p>
 <p><b>Common mistake:</b> Assuming state read before an <code>await</code> still holds after it. Always re-validate after resumption.</p>
-<hr>
-<h2>dsa</h2>
-<p class="when">Mon 30 Nov, 14:00</p>
-<h3>Monday: Arrays and hashing</h3>
-<p><b>When to reach for it:</b> When you need fast lookups of "have I seen this?" or range sums, and a nested loop over pairs or subarrays is the obvious but slow approach.</p>
-<p><b>Problem: Contiguous Array.</b> Given a binary array <code>nums</code> of 0s and 1s, return the length of the longest contiguous subarray with an equal number of 0s and 1s.</p>
-<p>Example: <code>nums = [0, 1, 1, 0, 1, 1, 1, 0]</code> → <code>4</code> (subarray <code>[0, 1, 1, 0]</code> or <code>[1, 1, 0, 1]</code>... check which are balanced: <code>[0,1,1,0]</code> at indices 0–3).</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force, and what does it cost?</li>
-<li>What key observation turns "equal 0s and 1s" into something a hash map can track?</li>
-<li>What time and space should you target?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Treat each 0 as -1 and each 1 as +1. A subarray is balanced exactly when its sum is 0, which means the prefix sum is the same at its start and end. Keep a map from prefix sum to the first index where it appeared. At each index, if the current prefix sum was seen before at index <code>j</code>, the subarray <code>(j, i]</code> is balanced, so update the best length with <code>i - j</code>. Never overwrite the first index, since earlier means longer.</p>
-<pre>first = {0: -1}
-sum = 0; best = 0
-for i, x in enumerate(nums):
-    sum += 1 if x == 1 else -1
-    if sum in first:
-        best = max(best, i - first[sum])
-    else:
-        first[sum] = i
-return best</pre>
-<p><b>Brute force:</b> check every subarray, O(n²) time with running counts (O(n³) if you recount each one).</p>
-<p><b>Complexity:</b> O(n) time, O(n) space.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
