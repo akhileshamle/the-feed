@@ -23,7 +23,33 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Wed 02 Dec, 11:15</p>
+<p class="when">Updated Wed 02 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Wed 02 Dec, 11:25</p>
+<h3>Wednesday: Rule of 72</h3>
+<p><b>Principle:</b> Years to double ≈ 72 divided by the annual growth rate in percent. It works for anything compounding steadily: money, debt, costs, user growth.</p>
+<p><b>Problem:</b> You have a $15,000 emergency fund in an account paying 4.5% a year. Meanwhile, rent in your city rises 6% a year and currently costs $1,800 a month.</p>
+<ol>
+<li>About how many years until your savings double?</li>
+<li>About how many years until rent doubles?</li>
+<li>Roughly how much will rent be after that many years?</li>
+</ol>
+<p><b>Try it first:</b></p>
+<ul>
+<li>Divide 72 by each rate separately.</li>
+<li>For question 3, ask how many doublings fit into the rent's doubling time.</li>
+<li>Compare the two doubling times: which one is faster, and what does that mean for your savings' purchasing power relative to rent?</li>
+</ul>
+<p><b>Why it matters:</b> A small gap between two growth rates (here 1.5 points) compounds into a large gap over a decade, which is why inflation and fees matter more than they look.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ol>
+<li>Savings: 72 / 4.5 = <b>16 years</b> to reach about $30,000.</li>
+<li>Rent: 72 / 6 = <b>12 years</b> to double.</li>
+<li>After 12 years, rent ≈ 2 × $1,800 = <b>$3,600 a month</b>.</li>
+</ol>
+<p>Check: in 12 years the savings have grown only 12/16 = 0.75 of a doubling, about 2^0.75 ≈ 1.68×, or roughly $25,200. Rent has grown 2×, so the fund covers noticeably fewer months of rent than today (from 8.3 months to about 7).</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Wed 02 Dec, 11:15</p>
 <h3>Wednesday: Conservation Laws (E_in = E_out + dE_stored)</h3>
@@ -63,34 +89,6 @@ struct Row: View { let model: MessageModel; var body: some View { ... } }</pre>
 </ul>
 <p><b>Main risk:</b> Reference identity drift. If any path replaces a <code>MessageModel</code> instance, rows hold stale objects. Enforce upsert-in-place and test it.</p>
 <p><b>Common mistake:</b> Passing <code>store</code> into the row and reading <code>store.messages[id]</code> inside <code>body</code>. That reintroduces whole-dictionary tracking. Pass the model instead.</p>
-<hr>
-<h2>dsa</h2>
-<p class="when">Tue 01 Dec, 14:00</p>
-<h3>Tuesday: Two pointers and sliding window</h3>
-<p><b>When to reach for it:</b> When you scan a sequence for a contiguous range or a pair and a monotonic property (sum, distinct count, order) lets you move boundaries without restarting.</p>
-<p><b>Problem: Minimum Size Subarray Sum.</b> Given an array of positive integers <code>nums</code> and a target <code>T</code>, return the length of the shortest contiguous subarray whose sum is at least <code>T</code>. Return 0 if none exists.</p>
-<p>Example: <code>T = 7</code>, <code>nums = [2, 3, 1, 2, 4, 3]</code> → <code>2</code> (subarray <code>[4, 3]</code>).</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force?</li>
-<li>What is the key observation that lets you avoid it?</li>
-<li>What time and space should you target?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Brute force:</b> Check every start and end pair, summing each range: O(n²) with a running sum, O(n³) without.</p>
-<p><b>Key observation:</b> All numbers are positive, so extending the window right only increases the sum and shrinking from the left only decreases it. Grow the window until the sum is at least <code>T</code>, then shrink from the left as far as the condition still holds, recording the length at each step. Each element enters and leaves the window at most once. (With negatives this breaks, and you would need prefix sums plus a deque.)</p>
-<pre>def min_subarray_len(T, nums):
-    left = total = 0
-    best = float("inf")
-    for right, x in enumerate(nums):
-        total += x
-        while total &gt;= T:
-            best = min(best, right - left + 1)
-            total -= nums[left]
-            left += 1
-    return 0 if best == float("inf") else best</pre>
-<p><b>Complexity:</b> Time O(n), since <code>left</code> and <code>right</code> each move at most n times. Space O(1).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
