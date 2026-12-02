@@ -23,7 +23,35 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Tue 01 Dec, 14:00</p>
+<p class="when">Updated Wed 02 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Wed 02 Dec, 06:05</p>
+<h3>Wednesday: SwiftUI and UI performance</h3>
+<p><b>Why it matters:</b> <code>@Observable</code> tracks access per <i>property</i>, not per element, so one hot collection can invalidate every visible row. In a high-frequency screen that turns cheap updates into full-list body re-evaluation and dropped frames on older devices.</p>
+<p><b>Scenario:</b> A chat screen uses <code>LazyVStack</code> over ~200 visible-ish rows. Each row reads <code>store.messages[id]</code> from a single <code>@Observable ChatStore</code> holding <code>var messages: [ID: Message]</code>. Delivery receipts and reactions stream in at ~20 updates/sec. Instruments shows hitches, and every row's <code>body</code> runs on each update. Constraint: the networking layer writes into <code>ChatStore</code> and you can't change its write API this release.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>Why does mutating one dictionary entry invalidate every row?</li>
+<li>What are two ways to narrow invalidation without changing how the network layer writes?</li>
+<li>What would you do and why?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Make each message its own observable object, so the dictionary holds stable references and only changes on insert or delete. The store's write path keeps its signature: internally it mutates <code>messages[id]?.status</code> and never reassigns the entry. Rows observe only their own object.</p>
+<pre>@Observable final class MessageModel: Identifiable {
+    let id: ID; var text: String; var status: Status
+}
+// store: var messages: [ID: MessageModel]  // mutate fields, not entries
+struct Row: View { let model: MessageModel; var body: some View { ... } }</pre>
+<p><b>Rejected:</b></p>
+<ul>
+<li><code>Equatable</code> rows with <code>.equatable()</code>: body still gets invoked to produce inputs, and the comparison cost grows with row complexity.</li>
+<li>Coalescing updates to 10 Hz: this hides the problem and adds latency to receipts.</li>
+<li>Moving to <code>List</code>: it doesn't fix observation granularity.</li>
+</ul>
+<p><b>Main risk:</b> Reference identity drift. If any path replaces a <code>MessageModel</code> instance, rows hold stale objects. Enforce upsert-in-place and test it.</p>
+<p><b>Common mistake:</b> Passing <code>store</code> into the row and reading <code>store.messages[id]</code> inside <code>body</code>. That reintroduces whole-dictionary tracking. Pass the model instead.</p>
+<hr>
 <h2>dsa</h2>
 <p class="when">Tue 01 Dec, 14:00</p>
 <h3>Tuesday: Two pointers and sliding window</h3>
@@ -73,19 +101,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>Probability = 20 ÷ (20 + 199) = 20 ÷ 219 ≈ <b>9.1%</b>.</li>
 </ul>
 <p>Even with a 90% catch rate, about 9 in 10 flags are false alarms.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Tue 01 Dec, 11:15</p>
-<h3>Tuesday: Dimensional analysis, [LHS] = [RHS]</h3>
-<p><b>The idea:</b> Every quantity has units, and both sides of an equation must carry the same ones. If they don't, the claim is wrong or something is missing. Checking units takes seconds and catches errors that look plausible on the surface.</p>
-<p><b>Question:</b> A startup says: "We have 50,000 users and grow 8% a month, so we'll make $400,000 in a year." What units are missing, and is the claim even well formed?</p>
-<p><b>Application (money):</b> A fund advertises "12% return." Per year or total? On what base? Is it before or after fees and inflation? A percentage without a time unit and a base is not a number you can compare. Always ask for "dollars per year per dollar invested."</p>
-<p><b>2-minute exercise:</b> Pick one number from your week, such as a subscription price, a commute, or a savings goal. Rewrite it with full units (for example, $/month, hours/week). Then convert it to a different time unit and check it still makes sense.</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>Users (people) times growth (%/month) gives people/month, not dollars. The claim skips revenue per user, and its time units are mixed (monthly growth, annual revenue).</p>
-<p>A well-formed version: revenue = users × ARPU ($/user/month) × months. For example, 50,000 users × $2/user/month × 12 months = $1.2M with no growth. The $400,000 figure implies roughly $0.67/user/month, but the claim never states that, so it cannot be checked. Growth of 8%/month compounds to about 2.5× over a year, which would change the total, and the claim ignores this. Conclusion: not well formed until ARPU and the time basis are stated.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
