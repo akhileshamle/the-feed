@@ -23,7 +23,37 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Wed 02 Dec, 11:25</p>
+<p class="when">Updated Wed 02 Dec, 14:00</p>
+<h2>dsa</h2>
+<p class="when">Wed 02 Dec, 14:00</p>
+<h3>Wednesday: Binary Search</h3>
+<p><b>When to reach for it:</b> Use it when the answer lies in a sorted or monotonic space, where a yes/no check at a midpoint tells you which half to discard.</p>
+<p><b>Problem: Ship Packages in D Days (variant)</b> Packages with weights <code>[3, 2, 2, 4, 1, 4]</code> must be shipped in order, in at most <code>D = 3</code> days. Each day the ship carries consecutive packages up to its capacity. Find the minimum capacity that works.</p>
+<p>Example: capacity 6 works (3+2 | 2+4 | 1+4 = 3 days... check: 3+2=5, 2+4=6, 1+4=5). Capacity 5 fails. Answer is 6.</p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force?</li>
+<li>What is the key observation that enables binary search?</li>
+<li>What time and space should you aim for?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> Brute force tries every capacity from <code>max(weights)</code> upward, simulating each, which costs O(n · sum). The key observation is monotonicity: if capacity <code>c</code> works, any larger capacity also works. So binary search the capacity between <code>max(weights)</code> (the lowest that can carry the heaviest package) and <code>sum(weights)</code> (everything in one day). For each midpoint, greedily simulate loading days and count how many are needed. If days ≤ D, try smaller; otherwise go larger.</p>
+<pre>lo = max(w); hi = sum(w)
+while lo &lt; hi:
+    mid = (lo + hi) // 2
+    if days_needed(mid) &lt;= D: hi = mid
+    else: lo = mid + 1
+return lo
+
+days_needed(cap):
+    days = 1; load = 0
+    for x in w:
+        if load + x &gt; cap: days += 1; load = 0
+        load += x
+    return days</pre>
+<p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
+<hr>
 <h2>math</h2>
 <p class="when">Wed 02 Dec, 11:25</p>
 <h3>Wednesday: Rule of 72</h3>
@@ -61,34 +91,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <hr class="ans">
 <h3>Answer</h3>
 <p>24 - (7 + 9 + 3 + 2) = 3 hours unaccounted for. By conservation, they went somewhere: likely fragmented time such as phone checks, transitions, waiting, or small tasks that expand. The lesson is that "no time" is usually a tracking problem, not a supply problem. Measure the leak first, then decide whether to cut it or reassign it.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Wed 02 Dec, 06:05</p>
-<h3>Wednesday: SwiftUI and UI performance</h3>
-<p><b>Why it matters:</b> <code>@Observable</code> tracks access per <i>property</i>, not per element, so one hot collection can invalidate every visible row. In a high-frequency screen that turns cheap updates into full-list body re-evaluation and dropped frames on older devices.</p>
-<p><b>Scenario:</b> A chat screen uses <code>LazyVStack</code> over ~200 visible-ish rows. Each row reads <code>store.messages[id]</code> from a single <code>@Observable ChatStore</code> holding <code>var messages: [ID: Message]</code>. Delivery receipts and reactions stream in at ~20 updates/sec. Instruments shows hitches, and every row's <code>body</code> runs on each update. Constraint: the networking layer writes into <code>ChatStore</code> and you can't change its write API this release.</p>
-<p><b>Recall first:</b></p>
-<ol>
-<li>Why does mutating one dictionary entry invalidate every row?</li>
-<li>What are two ways to narrow invalidation without changing how the network layer writes?</li>
-<li>What would you do and why?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Make each message its own observable object, so the dictionary holds stable references and only changes on insert or delete. The store's write path keeps its signature: internally it mutates <code>messages[id]?.status</code> and never reassigns the entry. Rows observe only their own object.</p>
-<pre>@Observable final class MessageModel: Identifiable {
-    let id: ID; var text: String; var status: Status
-}
-// store: var messages: [ID: MessageModel]  // mutate fields, not entries
-struct Row: View { let model: MessageModel; var body: some View { ... } }</pre>
-<p><b>Rejected:</b></p>
-<ul>
-<li><code>Equatable</code> rows with <code>.equatable()</code>: body still gets invoked to produce inputs, and the comparison cost grows with row complexity.</li>
-<li>Coalescing updates to 10 Hz: this hides the problem and adds latency to receipts.</li>
-<li>Moving to <code>List</code>: it doesn't fix observation granularity.</li>
-</ul>
-<p><b>Main risk:</b> Reference identity drift. If any path replaces a <code>MessageModel</code> instance, rows hold stale objects. Enforce upsert-in-place and test it.</p>
-<p><b>Common mistake:</b> Passing <code>store</code> into the row and reading <code>store.messages[id]</code> inside <code>body</code>. That reintroduces whole-dictionary tracking. Pass the model instead.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
