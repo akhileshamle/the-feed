@@ -23,7 +23,34 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Thu 03 Dec, 11:15</p>
+<p class="when">Updated Thu 03 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Thu 03 Dec, 11:25</p>
+<h3>Thursday: At least one</h3>
+<p>The chance of at least one success is easiest to find by flipping the question: work out the chance that none happen, then subtract from 1. For n independent tries with chance p each, P = 1 - (1 - p)^n.</p>
+<p><b>Problem:</b> A phishing test email is clicked by 4% of employees, independently. You send it to a team of 25. What is the chance at least one person clicks? Is it better or worse than 50/50?</p>
+<p><b>Try it first:</b></p>
+<ul>
+<li>What is the chance one person does <i>not</i> click?</li>
+<li>All 25 must not click. How do you combine 25 independent "no click" events?</li>
+<li>To compute 0.96^25 by hand, square repeatedly: 0.96² = 0.9216, then square again for the 4th power, and so on. Or use 0.96^25 ≈ e^(-0.04 × 25).</li>
+</ul>
+<p><b>Why it matters:</b> Small per-event risks compound across many people, requests or days. A team of 25 is far more exposed than any single person, which is why one click is nearly expected and defenses can't rely on everyone being careful.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>No click from one person: 1 - 0.04 = 0.96</li>
+<li>No click from all 25: 0.96^25</li>
+<li>0.96² = 0.9216</li>
+<li>0.96⁴ = 0.9216² ≈ 0.8493</li>
+<li>0.96⁸ ≈ 0.8493² ≈ 0.7214</li>
+<li>0.96¹⁶ ≈ 0.7214² ≈ 0.5204</li>
+<li>0.96²⁴ = 0.96¹⁶ × 0.96⁸ ≈ 0.5204 × 0.7214 ≈ 0.3754</li>
+<li>0.96²⁵ ≈ 0.3754 × 0.96 ≈ 0.360</li>
+<li>At least one click: 1 - 0.360 = <b>about 64%</b></li>
+</ul>
+<p>That is better than 50/50 for a click, even though each person only clicks 1 time in 25. Shortcut check: e^(-1) ≈ 0.368, so 1 - 0.368 ≈ 63%.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Thu 03 Dec, 11:15</p>
 <h3>Thursday: F = ma (force vs. inertia in any change)</h3>
@@ -68,36 +95,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </ul>
 <p><b>Main risk:</b> Duplicated adapters, as each feature defines its own slightly different "token" closure. Keep that drift visible by keeping every adapter in one composition-root file.</p>
 <p><b>Common mistake:</b> Injecting the singleton "just for now" through a protocol default (<code>= SessionManager.shared</code>). That quietly reintroduces the <code>App</code> dependency and lets tests pass against real state.</p>
-<hr>
-<h2>dsa</h2>
-<p class="when">Wed 02 Dec, 14:00</p>
-<h3>Wednesday: Binary Search</h3>
-<p><b>When to reach for it:</b> Use it when the answer lies in a sorted or monotonic space, where a yes/no check at a midpoint tells you which half to discard.</p>
-<p><b>Problem: Ship Packages in D Days (variant)</b> Packages with weights <code>[3, 2, 2, 4, 1, 4]</code> must be shipped in order, in at most <code>D = 3</code> days. Each day the ship carries consecutive packages up to its capacity. Find the minimum capacity that works.</p>
-<p>Example: capacity 6 works (3+2 | 2+4 | 1+4 = 3 days... check: 3+2=5, 2+4=6, 1+4=5). Capacity 5 fails. Answer is 6.</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force?</li>
-<li>What is the key observation that enables binary search?</li>
-<li>What time and space should you aim for?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force tries every capacity from <code>max(weights)</code> upward, simulating each, which costs O(n · sum). The key observation is monotonicity: if capacity <code>c</code> works, any larger capacity also works. So binary search the capacity between <code>max(weights)</code> (the lowest that can carry the heaviest package) and <code>sum(weights)</code> (everything in one day). For each midpoint, greedily simulate loading days and count how many are needed. If days ≤ D, try smaller; otherwise go larger.</p>
-<pre>lo = max(w); hi = sum(w)
-while lo &lt; hi:
-    mid = (lo + hi) // 2
-    if days_needed(mid) &lt;= D: hi = mid
-    else: lo = mid + 1
-return lo
-
-days_needed(cap):
-    days = 1; load = 0
-    for x in w:
-        if load + x &gt; cap: days += 1; load = 0
-        load += x
-    return days</pre>
-<p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
