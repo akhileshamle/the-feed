@@ -23,7 +23,35 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Wed 02 Dec, 14:00</p>
+<p class="when">Updated Thu 03 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Thu 03 Dec, 06:05</p>
+<h3>Thursday: Architecture and Testing</h3>
+<p><b>Why this matters:</b> Most iOS modularization efforts fail at the dependency edges, not inside the modules. A shared "Core" module ends up pulling in everything, and incremental builds and test isolation slowly get worse.</p>
+<p><b>Scenario:</b> Your new <code>Checkout</code> SPM module needs the current user's session token, a feature-flag lookup and analytics. Today all three live in the <code>App</code> target behind a 4,000-line <code>SessionManager</code> singleton. You have two constraints. <code>Checkout</code> must build and test without <code>App</code>, because CI time is already 18 minutes. You also can't refactor <code>SessionManager</code> this quarter.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>Where should the abstraction live: in <code>Checkout</code>, in a shared <code>Core</code> module, or in a separate interface module?</li>
+<li>Should you use a protocol, a struct of closures, or a concrete type?</li>
+<li>What would you do, and why?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> <code>Checkout</code> declares the narrow dependency it needs, as a struct of closures. <code>App</code> builds it at the composition root by adapting <code>SessionManager</code>. This keeps the dependency pointing inward, so <code>Checkout</code> never imports <code>App</code> or <code>Core</code>.</p>
+<pre>public struct CheckoutDeps: Sendable {
+  public var token: @Sendable () async throws -&gt; String
+  public var isEnabled: @Sendable (String) -&gt; Bool
+  public var track: @Sendable (CheckoutEvent) -&gt; Void
+}</pre>
+<p><b>Alternatives rejected:</b></p>
+<ul>
+<li><b>Move <code>SessionManager</code> into <code>Core</code>.</b> Every module would then rebuild when it changes, and it drags its transitive dependencies along with it.</li>
+<li><b>One protocol mirroring <code>SessionManager</code>.</b> It leaks a wide surface, and mocks of a 40-method type rot quickly.</li>
+<li><b>A separate <code>CheckoutInterface</code> module.</b> This is only worth the extra target if a second consumer appears.</li>
+</ul>
+<p><b>Main risk:</b> Duplicated adapters, as each feature defines its own slightly different "token" closure. Keep that drift visible by keeping every adapter in one composition-root file.</p>
+<p><b>Common mistake:</b> Injecting the singleton "just for now" through a protocol default (<code>= SessionManager.shared</code>). That quietly reintroduces the <code>App</code> dependency and lets tests pass against real state.</p>
+<hr>
 <h2>dsa</h2>
 <p class="when">Wed 02 Dec, 14:00</p>
 <h3>Wednesday: Binary Search</h3>
@@ -79,18 +107,6 @@ days_needed(cap):
 <li>After 12 years, rent ≈ 2 × $1,800 = <b>$3,600 a month</b>.</li>
 </ol>
 <p>Check: in 12 years the savings have grown only 12/16 = 0.75 of a doubling, about 2^0.75 ≈ 1.68×, or roughly $25,200. Rent has grown 2×, so the fund covers noticeably fewer months of rent than today (from 8.3 months to about 7).</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Wed 02 Dec, 11:15</p>
-<h3>Wednesday: Conservation Laws (E_in = E_out + dE_stored)</h3>
-<p><b>The idea:</b> Nothing vanishes; it moves or gets stored. If inputs and outputs don't match, the difference is sitting somewhere (a buffer, a leak, a hidden cost). When a number "disappears," ask where it went.</p>
-<p><b>Question:</b> You sleep 7 hours, but feel you have "no time." Your day has 24 hours. Work and commute take 9, meals and chores take 3, and you can only account for 2 hours of leisure. Where did the other 3 hours go, and what does that tell you?</p>
-<p><b>Real-life application (money):</b> A freelancer earns 4,000 a month, and the balance rises only 300. Treat it as E_in = E_out + dE_stored: 4,000 in, 300 stored, so 3,700 left. Listing the known bills (say 2,900) leaves 800 unexplained. That gap is usually small recurring spend: subscriptions, delivery fees, impulse buys. Find it by tracing, not by guessing.</p>
-<p><b>2-minute exercise:</b> Pick yesterday. Write down your hours in four buckets: sleep, obligations, deliberate use, and "unknown." Total them to 24. Whatever lands in "unknown" is your leak. Name the single biggest likely source (phone, messages, context switching).</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>24 - (7 + 9 + 3 + 2) = 3 hours unaccounted for. By conservation, they went somewhere: likely fragmented time such as phone checks, transitions, waiting, or small tasks that expand. The lesson is that "no time" is usually a tracking problem, not a supply problem. Measure the leak first, then decide whether to cut it or reassign it.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
