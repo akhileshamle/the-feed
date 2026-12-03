@@ -23,7 +23,24 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Thu 03 Dec, 06:05</p>
+<p class="when">Updated Thu 03 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Thu 03 Dec, 11:15</p>
+<h3>Thursday: F = ma (force vs. inertia in any change)</h3>
+<p><b>The idea:</b> Every change has a push (force) and a resistance to being moved (inertia). The same push moves a light thing fast and a heavy thing slowly. When change feels stuck, ask which side is the problem: too little force, or too much mass.</p>
+<p><b>Question:</b> A team of 3 ships a feature in 2 weeks. The company adds 12 more people, a 5x increase in force, yet it ships no faster. Using F = ma, what could explain it?</p>
+<p><b>Real-life application (software engineering):</b> Migrating a codebase to a new framework. The force is the team's effort and management's push. The inertia is the size of the codebase, the number of dependencies, undocumented behavior, and the habits of the people using it. Cutting inertia (deleting dead code, adding tests, splitting modules) often speeds change more than adding people.</p>
+<p><b>2-minute exercise:</b> Pick one change you have wanted to make for a while (a habit, a project, a cleanup). Write two short lists:</p>
+<ul>
+<li><b>Force:</b> what is pushing it (deadline, motivation, reward)</li>
+<li><b>Inertia:</b> what resists it (setup cost, dependencies, old routines)</li>
+</ul>
+<p>Circle one item in the inertia list you could shrink today, and do the first 30 seconds of it.</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>Adding people raised the force but also the mass. New people need onboarding, more coordination, more code reviews and more communication paths (n people have n(n-1)/2 pairs: 3 people have 3 pairs, 15 people have 105). So acceleration a = F/m barely changes, or even falls. The better move is usually to reduce inertia: simplify the work, remove dependencies, and keep the team small.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Thu 03 Dec, 06:05</p>
 <h3>Thursday: Architecture and Testing</h3>
@@ -81,32 +98,6 @@ days_needed(cap):
         load += x
     return days</pre>
 <p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
-<hr>
-<h2>math</h2>
-<p class="when">Wed 02 Dec, 11:25</p>
-<h3>Wednesday: Rule of 72</h3>
-<p><b>Principle:</b> Years to double ≈ 72 divided by the annual growth rate in percent. It works for anything compounding steadily: money, debt, costs, user growth.</p>
-<p><b>Problem:</b> You have a $15,000 emergency fund in an account paying 4.5% a year. Meanwhile, rent in your city rises 6% a year and currently costs $1,800 a month.</p>
-<ol>
-<li>About how many years until your savings double?</li>
-<li>About how many years until rent doubles?</li>
-<li>Roughly how much will rent be after that many years?</li>
-</ol>
-<p><b>Try it first:</b></p>
-<ul>
-<li>Divide 72 by each rate separately.</li>
-<li>For question 3, ask how many doublings fit into the rent's doubling time.</li>
-<li>Compare the two doubling times: which one is faster, and what does that mean for your savings' purchasing power relative to rent?</li>
-</ul>
-<p><b>Why it matters:</b> A small gap between two growth rates (here 1.5 points) compounds into a large gap over a decade, which is why inflation and fees matter more than they look.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ol>
-<li>Savings: 72 / 4.5 = <b>16 years</b> to reach about $30,000.</li>
-<li>Rent: 72 / 6 = <b>12 years</b> to double.</li>
-<li>After 12 years, rent ≈ 2 × $1,800 = <b>$3,600 a month</b>.</li>
-</ol>
-<p>Check: in 12 years the savings have grown only 12/16 = 0.75 of a doubling, about 2^0.75 ≈ 1.68×, or roughly $25,200. Rent has grown 2×, so the fund covers noticeably fewer months of rent than today (from 8.3 months to about 7).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
