@@ -23,7 +23,35 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Fri 04 Dec, 11:15</p>
+<p class="when">Updated Fri 04 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Fri 04 Dec, 11:25</p>
+<h3>Friday: Fermi estimation</h3>
+<p>Fermi estimation means breaking a big unknown into 3-5 factors you can guess, then multiplying them. Individual guesses can be off, but errors tend to partly cancel, so the product lands within a useful range.</p>
+<p><b>Problem:</b> A city of 1.2 million people wants to know how many cups of coffee are sold there per day. Estimate it using these factors:</p>
+<ul>
+<li>Share of residents who drink coffee: about 60%</li>
+<li>Cups per coffee drinker per day: about 1.5</li>
+<li>Share of those cups bought at a café or shop (not made at home): about 25%</li>
+</ul>
+<p>How many cups are sold per day? Then, if the average price is $4, roughly how much money flows through the city's coffee shops per day?</p>
+<p><b>Try it first</b></p>
+<ul>
+<li>Start with the number of people, then apply each share in turn.</li>
+<li>Convert percentages to decimals before multiplying (0.60, 0.25).</li>
+<li>For the money, multiply the cups sold by the price.</li>
+</ul>
+<p><b>Why it matters:</b> Fermi estimates let you sanity-check a business plan, a cloud bill or a market size in minutes, before spending time on precise data.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Coffee drinkers: 1,200,000 × 0.60 = 720,000</li>
+<li>Total cups per day: 720,000 × 1.5 = 1,080,000</li>
+<li>Cups bought out: 1,080,000 × 0.25 = 270,000</li>
+<li>Revenue: 270,000 × $4 = $1,080,000</li>
+</ul>
+<p>About <b>270,000 cups</b> and roughly <b>$1.1 million per day</b>.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Fri 04 Dec, 11:15</p>
 <h3>Friday: Feedback loops (dx/dt = kx)</h3>
@@ -65,30 +93,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <pre>cache.totalCostLimit = 64 * 1024 * 1024
 cache.setObject(img, forKey: key,
     cost: img.cgImage.map { $0.bytesPerRow * $0.height } ?? 0)</pre>
-<hr>
-<h2>dsa</h2>
-<p class="when">Thu 03 Dec, 14:00</p>
-<h3>Thursday: Stack and monotonic stack</h3>
-<p><b>When to reach for it:</b> When each element needs its nearest greater/smaller neighbor, or when you must match or undo the most recent unresolved item.</p>
-<p><b>Problem: Online Stock Span.</b> Process daily prices one at a time. For each day, return the number of consecutive days (including today) ending today with price less than or equal to today's price.</p>
-<p>Example: prices <code>[100, 80, 60, 70, 60, 75, 85]</code> give spans <code>[1, 1, 1, 2, 1, 4, 6]</code>.</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force, and its cost?</li>
-<li>What key observation lets you skip re-scanning old days?</li>
-<li>What complexity should you target?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force walks backward from each day until it finds a higher price, which is O(n²) in the worst case. The key observation: if a day's price is at most today's, then that day and the span it already covers are all absorbed into today's span, so you never need to look at it again. Keep a stack of (price, span) pairs with strictly decreasing prices. For a new price, pop every entry with price ≤ today's and add its span to today's. Push the result.</p>
-<pre>stack = []  # (price, span)
-next(price):
-    span = 1
-    while stack and stack[-1].price &lt;= price:
-        span += stack.pop().span
-    stack.append((price, span))
-    return span</pre>
-<p><b>Complexity:</b> Each price is pushed once and popped at most once, so the cost is O(1) amortized per call and O(n) total time. Space is O(n) in the worst case (strictly decreasing prices).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
