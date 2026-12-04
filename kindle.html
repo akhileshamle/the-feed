@@ -23,7 +23,32 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Thu 03 Dec, 14:00</p>
+<p class="when">Updated Fri 04 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Fri 04 Dec, 06:05</p>
+<h3>Friday: Debugging and Production</h3>
+<p><b>Why this matters:</b> Out-of-memory terminations produce no crash report, so they barely show up in crash-free metrics while users see the app "randomly close." At scale, a 1% regression in foreground jetsam can cost more retention than a visible crash.</p>
+<p><b>Scenario:</b> A new image-decoding pipeline is behind a remote flag at 5% rollout. MetricKit shows foreground exit reasons for memory resource limit up 3x in that cohort, concentrated on 3 GB devices. Crash-free rate is unchanged. You can't reproduce it on your 8 GB test devices, and the release train cuts Monday.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>Which data source confirms this is the flag and not noise, and what does it miss?</li>
+<li>How would you reproduce a memory ceiling you don't hit locally?</li>
+<li>What would you do before Monday, and why?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Freeze the rollout at 5% now. Don't kill the flag unless the regression is still growing, because the cohort is your only signal. Compare <code>MXAppExitMetric</code> foreground memory exits and <code>MXMemoryMetric</code> peak memory by flag cohort and device class. Reproduce on a 3 GB device, or use <code>os_proc_available_memory()</code> logging plus the Allocations instrument with "Mark Generation" while scrolling the feed. You're looking for decoded bitmaps at full resolution instead of downsampled ones: a 4000×3000 image is about 48 MB decoded, whatever its file size. Fix by downsampling with <code>CGImageSourceCreateThumbnailAtIndex</code> and <code>kCGImageSourceShouldCacheImmediately</code> at display size, and size the cache by bytes rather than count. Ship the fix behind the same flag.</p>
+<p><b>Rejected:</b></p>
+<ul>
+<li>Full rollback: it loses the cohort comparison and only delays the problem.</li>
+<li>Shipping as is: the impact on low-memory devices is real but invisible on dashboards.</li>
+</ul>
+<p><b>Main risk:</b> MetricKit data arrives roughly a day late, so you'd be verifying the fix on stale data. Add a device-class guard to the flag.</p>
+<p><b>Common mistake:</b> Trusting <code>NSCache</code> to save you. It evicts lazily and has no idea how large a decoded image is unless you set <code>totalCostLimit</code> and pass the cost yourself.</p>
+<pre>cache.totalCostLimit = 64 * 1024 * 1024
+cache.setObject(img, forKey: key,
+    cost: img.cgImage.map { $0.bytesPerRow * $0.height } ?? 0)</pre>
+<hr>
 <h2>dsa</h2>
 <p class="when">Thu 03 Dec, 14:00</p>
 <h3>Thursday: Stack and monotonic stack</h3>
@@ -74,23 +99,6 @@ next(price):
 <li>At least one click: 1 - 0.360 = <b>about 64%</b></li>
 </ul>
 <p>That is better than 50/50 for a click, even though each person only clicks 1 time in 25. Shortcut check: e^(-1) ≈ 0.368, so 1 - 0.368 ≈ 63%.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Thu 03 Dec, 11:15</p>
-<h3>Thursday: F = ma (force vs. inertia in any change)</h3>
-<p><b>The idea:</b> Every change has a push (force) and a resistance to being moved (inertia). The same push moves a light thing fast and a heavy thing slowly. When change feels stuck, ask which side is the problem: too little force, or too much mass.</p>
-<p><b>Question:</b> A team of 3 ships a feature in 2 weeks. The company adds 12 more people, a 5x increase in force, yet it ships no faster. Using F = ma, what could explain it?</p>
-<p><b>Real-life application (software engineering):</b> Migrating a codebase to a new framework. The force is the team's effort and management's push. The inertia is the size of the codebase, the number of dependencies, undocumented behavior, and the habits of the people using it. Cutting inertia (deleting dead code, adding tests, splitting modules) often speeds change more than adding people.</p>
-<p><b>2-minute exercise:</b> Pick one change you have wanted to make for a while (a habit, a project, a cleanup). Write two short lists:</p>
-<ul>
-<li><b>Force:</b> what is pushing it (deadline, motivation, reward)</li>
-<li><b>Inertia:</b> what resists it (setup cost, dependencies, old routines)</li>
-</ul>
-<p>Circle one item in the inertia list you could shrink today, and do the first 30 seconds of it.</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>Adding people raised the force but also the mass. New people need onboarding, more coordination, more code reviews and more communication paths (n people have n(n-1)/2 pairs: 3 people have 3 pairs, 15 people have 105). So acceleration a = F/m barely changes, or even falls. The better move is usually to reduce inertia: simplify the work, remove dependencies, and keep the team small.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
