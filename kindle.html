@@ -23,7 +23,24 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Fri 04 Dec, 06:05</p>
+<p class="when">Updated Fri 04 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Fri 04 Dec, 11:15</p>
+<h3>Friday: Feedback loops (dx/dt = kx)</h3>
+<p><b>The idea:</b> A feedback loop is when the size of a thing changes how fast it changes. If k &gt; 0, more begets more, so growth compounds (or collapse accelerates). If k &lt; 0, more triggers correction, so the system settles back toward a target.</p>
+<p><b>Question:</b> A small team's codebase has 10% of its changes breaking something, and each breakage creates cleanup work that crowds out testing time, which causes more breakage. Is k positive or negative here? What single change would flip its sign?</p>
+<p><b>Real-life application (software engineering):</b> Flaky tests. When tests fail randomly, people learn to ignore red builds, so real bugs slip through, so more tests become untrustworthy, and so on. That is k &gt; 0. Quarantining flaky tests within a day and fixing them first makes failures meaningful again, so a red build gets attention and the system self-corrects (k &lt; 0).</p>
+<p><b>2-minute exercise:</b> Pick one recurring problem in your work or life. Write one line each:</p>
+<ul>
+<li>What grows it? (the reinforcing loop)</li>
+<li>What limits it? (the balancing loop, if any)</li>
+<li>Where could you add a corrective signal that is fast and visible?</li>
+</ul>
+<p><b>Log it: date, concept, my answer, what I applied.</b></p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>k is positive: breakage reduces testing time, and less testing produces more breakage, so the problem feeds itself. To flip the sign, make correction automatic and protected, for example a rule that any breakage pauses new feature work until a regression test is added. Then more breakage triggers more testing, not less (k &lt; 0).</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Fri 04 Dec, 06:05</p>
 <h3>Friday: Debugging and Production</h3>
@@ -72,33 +89,6 @@ next(price):
     stack.append((price, span))
     return span</pre>
 <p><b>Complexity:</b> Each price is pushed once and popped at most once, so the cost is O(1) amortized per call and O(n) total time. Space is O(n) in the worst case (strictly decreasing prices).</p>
-<hr>
-<h2>math</h2>
-<p class="when">Thu 03 Dec, 11:25</p>
-<h3>Thursday: At least one</h3>
-<p>The chance of at least one success is easiest to find by flipping the question: work out the chance that none happen, then subtract from 1. For n independent tries with chance p each, P = 1 - (1 - p)^n.</p>
-<p><b>Problem:</b> A phishing test email is clicked by 4% of employees, independently. You send it to a team of 25. What is the chance at least one person clicks? Is it better or worse than 50/50?</p>
-<p><b>Try it first:</b></p>
-<ul>
-<li>What is the chance one person does <i>not</i> click?</li>
-<li>All 25 must not click. How do you combine 25 independent "no click" events?</li>
-<li>To compute 0.96^25 by hand, square repeatedly: 0.96² = 0.9216, then square again for the 4th power, and so on. Or use 0.96^25 ≈ e^(-0.04 × 25).</li>
-</ul>
-<p><b>Why it matters:</b> Small per-event risks compound across many people, requests or days. A team of 25 is far more exposed than any single person, which is why one click is nearly expected and defenses can't rely on everyone being careful.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>No click from one person: 1 - 0.04 = 0.96</li>
-<li>No click from all 25: 0.96^25</li>
-<li>0.96² = 0.9216</li>
-<li>0.96⁴ = 0.9216² ≈ 0.8493</li>
-<li>0.96⁸ ≈ 0.8493² ≈ 0.7214</li>
-<li>0.96¹⁶ ≈ 0.7214² ≈ 0.5204</li>
-<li>0.96²⁴ = 0.96¹⁶ × 0.96⁸ ≈ 0.5204 × 0.7214 ≈ 0.3754</li>
-<li>0.96²⁵ ≈ 0.3754 × 0.96 ≈ 0.360</li>
-<li>At least one click: 1 - 0.360 = <b>about 64%</b></li>
-</ul>
-<p>That is better than 50/50 for a click, even though each person only clicks 1 time in 25. Shortcut check: e^(-1) ≈ 0.368, so 1 - 0.368 ≈ 63%.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
