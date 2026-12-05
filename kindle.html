@@ -23,7 +23,44 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Fri 04 Dec, 14:00</p>
+<p class="when">Updated Sat 05 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Sat 05 Dec, 06:05</p>
+<h3>Saturday: Mobile system design (offline sync and conflict resolution)</h3>
+<p>Field and enterprise apps live on bad networks, and every silently lost edit becomes a support ticket or a compliance problem. Sync bugs rarely show up in QA. They show up weeks later as corrupted records spread across thousands of devices.</p>
+<p><b>Scenario:</b> You own a field-inspection app. Technicians work offline for up to three days, edit multi-section forms, and attach 5–20 photos (about 4 MB each). The backend is REST with ETags, and the team won't build a CRDT or operational-transform service. Two technicians sometimes edit the same inspection. Requirements: no lost edits, no duplicate photos, and sync must finish even if the app is killed on cellular.</p>
+<p><b>Recall first</b></p>
+<ol>
+<li>What is the unit of sync: the document, the field, or the operation?</li>
+<li>How do you get exactly-once effects over an at-least-once transport?</li>
+<li>What would you do and why?</li>
+</ol>
+<p>---</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Use a persistent outbox (an operation log in SQLite) with field-level patches.</p>
+<ul>
+<li>Each patch carries a client UUID idempotency key and the base ETag.</li>
+<li>The server applies a patch with <code>If-Match</code>. On a 412, the client fetches the latest version and rebases field by field. Edits to different fields merge automatically. If both sides changed the same field, the app shows a conflict for the technician to resolve.</li>
+<li>Photos go through a background <code>URLSession</code> as file-based uploads, content-addressed by SHA-256. A metadata op that references a photo depends on that upload finishing first.</li>
+<li>An op is deleted only after the server acknowledges it.</li>
+</ul>
+<p><b>Rejected:</b></p>
+<ul>
+<li>Whole-document last-write-wins: it silently drops a colleague's edits.</li>
+<li>CRDTs: they need backend changes and are overkill for structured forms.</li>
+<li>Syncing on save: the sync dies when the app is suspended or killed.</li>
+</ul>
+<p><b>Main risk:</b> Op ordering and dependencies during replay after a crash. Without idempotency keys, retries create duplicates.</p>
+<p><b>Common mistake:</b> Treating "request sent" as success, or uploading <code>Data</code> from memory. Background sessions need file uploads and must be reconnected to their session identifier on relaunch.</p>
+<pre>struct PendingOp: Codable {
+    let id: UUID          // Idempotency-Key header
+    let recordID: String
+    let baseETag: String  // If-Match
+    let patch: [String: JSONValue]
+    let dependsOn: [String] // photo hashes that must upload first
+}</pre>
+<hr>
 <h2>dsa</h2>
 <p class="when">Fri 04 Dec, 14:00</p>
 <h3>Friday: Trees (DFS, BFS, recursion)</h3>
@@ -84,23 +121,6 @@ return best</pre>
 <li>Revenue: 270,000 × $4 = $1,080,000</li>
 </ul>
 <p>About <b>270,000 cups</b> and roughly <b>$1.1 million per day</b>.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Fri 04 Dec, 11:15</p>
-<h3>Friday: Feedback loops (dx/dt = kx)</h3>
-<p><b>The idea:</b> A feedback loop is when the size of a thing changes how fast it changes. If k &gt; 0, more begets more, so growth compounds (or collapse accelerates). If k &lt; 0, more triggers correction, so the system settles back toward a target.</p>
-<p><b>Question:</b> A small team's codebase has 10% of its changes breaking something, and each breakage creates cleanup work that crowds out testing time, which causes more breakage. Is k positive or negative here? What single change would flip its sign?</p>
-<p><b>Real-life application (software engineering):</b> Flaky tests. When tests fail randomly, people learn to ignore red builds, so real bugs slip through, so more tests become untrustworthy, and so on. That is k &gt; 0. Quarantining flaky tests within a day and fixing them first makes failures meaningful again, so a red build gets attention and the system self-corrects (k &lt; 0).</p>
-<p><b>2-minute exercise:</b> Pick one recurring problem in your work or life. Write one line each:</p>
-<ul>
-<li>What grows it? (the reinforcing loop)</li>
-<li>What limits it? (the balancing loop, if any)</li>
-<li>Where could you add a corrective signal that is fast and visible?</li>
-</ul>
-<p><b>Log it: date, concept, my answer, what I applied.</b></p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>k is positive: breakage reduces testing time, and less testing produces more breakage, so the problem feeds itself. To flip the sign, make correction automatic and protected, for example a rule that any breakage pauses new feature work until a regression test is added. Then more breakage triggers more testing, not less (k &lt; 0).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
