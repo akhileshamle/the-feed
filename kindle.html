@@ -23,7 +23,30 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sat 05 Dec, 11:15</p>
+<p class="when">Updated Sat 05 Dec, 11:30</p>
+<h2>math</h2>
+<p class="when">Sat 05 Dec, 11:30</p>
+<h3>Saturday: the 37% rule for one-way choices</h3>
+<p>When options arrive one at a time and you can't go back, look at the first 37% without choosing any, and note the best. Then take the first option that beats everything you saw. This gives roughly a 37% chance of landing the single best option.</p>
+<p><b>Problem:</b> You are hiring a contractor to fix a bug in a legacy system. You will interview 30 candidates, one per day, and must accept or reject each on the spot with no callbacks. Using the 37% rule:</p>
+<ol>
+<li>How many candidates do you only observe, rounded to the nearest whole number?</li>
+<li>The observed candidates have scores of 62, 71, 68, 74, 65, 70, 73, 69, 66, 72, 67. Then the next candidates score 70, 73, 76, 81. Which one do you hire?</li>
+</ol>
+<p><b>Try it first:</b></p>
+<ul>
+<li>Compute 0.37 × 30 and round. Count the scores listed to check it matches.</li>
+<li>Find the highest score in the observation phase.</li>
+<li>Walk through the later scores in order and stop at the first that beats that highest score.</li>
+</ul>
+<p><b>Why it matters:</b> The same logic applies to apartment hunting, job offers with deadlines or any decision where rejected options vanish: it gives a rule that stops you choosing too early or waiting forever.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ol>
+<li>0.37 × 30 = 11.1, so observe 11 candidates. The list has 11 scores, which matches.</li>
+<li>The highest observed score is 74. Next scores: 70 (no), 73 (no), 76 (beats 74, hire). You hire the candidate who scored <b>76</b>, even though 81 came later. The rule only gives about a 37% chance of getting the very best, so it can miss.</li>
+</ol>
+<hr>
 <h2>physics</h2>
 <p class="when">Sat 05 Dec, 11:15</p>
 <h3>Saturday: Entropy and Stability (dS ≥ 0; d²U/dx² &gt; 0)</h3>
@@ -78,39 +101,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
     let patch: [String: JSONValue]
     let dependsOn: [String] // photo hashes that must upload first
 }</pre>
-<hr>
-<h2>dsa</h2>
-<p class="when">Fri 04 Dec, 14:00</p>
-<h3>Friday: Trees (DFS, BFS, recursion)</h3>
-<p><b>When to reach for it:</b> When a problem has hierarchical structure and the answer for a node can be built from the answers for its children (or from information passed down from its parents).</p>
-<p><b>Problem: Binary Tree Diameter</b> Given the root of a binary tree, return the length (in edges) of the longest path between any two nodes. The path may or may not pass through the root.</p>
-<p>Example:</p>
-<pre>      1
-     / \
-    2   3
-   / \
-  4   5</pre>
-<p>Output: <code>3</code> (path 4 → 2 → 1 → 3, or 5 → 2 → 1 → 3).</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force?</li>
-<li>What is the key observation that avoids repeated work?</li>
-<li>What time and space complexity should you aim for?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force computes the height of the left and right subtrees at every node, which re-walks subtrees repeatedly and costs O(n²) on a skewed tree. The key observation is that the longest path through a node equals the height of its left subtree plus the height of its right subtree. So a single post-order DFS can return each node's height while updating a global best with <code>left + right</code> as a side effect. Each node is visited once.</p>
-<pre>best = 0
-def height(node):
-    if node is null: return 0
-    l = height(node.left)
-    r = height(node.right)
-    best = max(best, l + r)
-    return 1 + max(l, r)
-
-height(root)
-return best</pre>
-<p><b>Complexity:</b> Time O(n). Space O(h) for the recursion stack, where h is the tree height (O(log n) balanced, O(n) skewed).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
