@@ -23,7 +23,25 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sat 05 Dec, 06:05</p>
+<p class="when">Updated Sat 05 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Sat 05 Dec, 11:15</p>
+<h3>Saturday: Entropy and Stability (dS ≥ 0; d²U/dx² &gt; 0)</h3>
+<p><b>The idea:</b> Left alone, order decays: desks clutter, code rots, plans drift. Keeping things ordered costs energy, so maintenance is a recurring bill, not a one-off. A system is stable if a small push makes it roll back (like a ball in a bowl, d²U/dx² &gt; 0) and fragile if a small push sends it further away (a ball on a hilltop).</p>
+<p><b>Question for today:</b> Think of one codebase, routine or budget you rely on. What decays if you stop maintaining it for a month, and is it a bowl (self-correcting) or a hilltop (one disruption breaks it)?</p>
+<p><b>Application (software engineering):</b> A project with no dependency updates, no test upkeep and no doc review accumulates disorder. Each skipped week raises the cost of the eventual upgrade, because breaking changes pile up. A CI pipeline that fails loudly is a bowl: it pushes you back toward working. A deploy that depends on one person's memory is a hilltop.</p>
+<p><b>2-minute exercise:</b></p>
+<ol>
+<li>Pick one system (a repo, your morning routine, your savings plan).</li>
+<li>List two things that decay without effort.</li>
+<li>Write one small push that could break it (illness, a late night, an API change).</li>
+<li>Decide: bowl or hilltop? If hilltop, name one cheap fix, such as a reminder, a checklist or an automated check.</li>
+</ol>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>Example with a personal repo: without upkeep, dependencies go stale, tests start failing quietly, and the README stops matching reality. It's a hilltop if deploys rely on manual steps I remember only in my head, because one interruption breaks it. It becomes a bowl once I add a CI run and a scripted deploy, so drift gets flagged and corrected automatically. The fix is a 15-minute weekly maintenance slot, paying a small entropy tax regularly rather than a large one later.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Sat 05 Dec, 06:05</p>
 <h3>Saturday: Mobile system design (offline sync and conflict resolution)</h3>
@@ -93,34 +111,6 @@ def height(node):
 height(root)
 return best</pre>
 <p><b>Complexity:</b> Time O(n). Space O(h) for the recursion stack, where h is the tree height (O(log n) balanced, O(n) skewed).</p>
-<hr>
-<h2>math</h2>
-<p class="when">Fri 04 Dec, 11:25</p>
-<h3>Friday: Fermi estimation</h3>
-<p>Fermi estimation means breaking a big unknown into 3-5 factors you can guess, then multiplying them. Individual guesses can be off, but errors tend to partly cancel, so the product lands within a useful range.</p>
-<p><b>Problem:</b> A city of 1.2 million people wants to know how many cups of coffee are sold there per day. Estimate it using these factors:</p>
-<ul>
-<li>Share of residents who drink coffee: about 60%</li>
-<li>Cups per coffee drinker per day: about 1.5</li>
-<li>Share of those cups bought at a café or shop (not made at home): about 25%</li>
-</ul>
-<p>How many cups are sold per day? Then, if the average price is $4, roughly how much money flows through the city's coffee shops per day?</p>
-<p><b>Try it first</b></p>
-<ul>
-<li>Start with the number of people, then apply each share in turn.</li>
-<li>Convert percentages to decimals before multiplying (0.60, 0.25).</li>
-<li>For the money, multiply the cups sold by the price.</li>
-</ul>
-<p><b>Why it matters:</b> Fermi estimates let you sanity-check a business plan, a cloud bill or a market size in minutes, before spending time on precise data.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>Coffee drinkers: 1,200,000 × 0.60 = 720,000</li>
-<li>Total cups per day: 720,000 × 1.5 = 1,080,000</li>
-<li>Cups bought out: 1,080,000 × 0.25 = 270,000</li>
-<li>Revenue: 270,000 × $4 = $1,080,000</li>
-</ul>
-<p>About <b>270,000 cups</b> and roughly <b>$1.1 million per day</b>.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
