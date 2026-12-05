@@ -23,7 +23,41 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sat 05 Dec, 11:30</p>
+<p class="when">Updated Sat 05 Dec, 14:00</p>
+<h2>dsa</h2>
+<p class="when">Sat 05 Dec, 14:00</p>
+<h3>Saturday: Graphs (BFS/DFS, union-find, topological sort)</h3>
+<p><b>When to reach for it:</b> Use a graph pattern when the problem is about pairwise relationships (conflicts, dependencies, connections) and asks about reachability, grouping, or ordering.</p>
+<p><b>Problem: Possible Bipartition.</b> There are <code>n</code> people labeled <code>1..n</code> and a list of pairs <code>dislikes[i] = [a, b]</code> meaning a and b cannot be in the same group. Return <code>true</code> if everyone can be split into two groups with no disliking pair inside a group.</p>
+<p>Example: <code>n = 4</code>, <code>dislikes = [[1,2],[1,3],[2,4]]</code> returns <code>true</code> (groups <code>{1,4}</code> and <code>{2,3}</code>). With <code>n = 3</code>, <code>dislikes = [[1,2],[1,3],[2,3]]</code> returns <code>false</code>.</p>
+<p><b>Recall first.</b> Answer these before reading on:</p>
+<ol>
+<li>What is the brute force?</li>
+<li>What is the key observation?</li>
+<li>What time and space should you target?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p>Treat people as nodes and dislikes as edges. The split is possible exactly when the graph is 2-colorable, meaning it has no odd-length cycle. Color a node with 0, then BFS/DFS so every neighbor gets the opposite color. If you meet a neighbor that already has the same color, return false. Run this from every uncolored node, since the graph may be disconnected.</p>
+<p>The brute force tries all 2^n assignments, which is O(2^n · E).</p>
+<pre>build adjacency list from dislikes
+color = array of -1, size n+1
+for s in 1..n:
+    if color[s] != -1: continue
+    color[s] = 0
+    queue = [s]
+    while queue:
+        u = queue.pop_front()
+        for v in adj[u]:
+            if color[v] == -1:
+                color[v] = 1 - color[u]
+                queue.push(v)
+            else if color[v] == color[u]:
+                return false
+return true</pre>
+<p><b>Complexity:</b> Time is O(n + E), since each node and edge is visited once. Space is O(n + E) for the adjacency list, colors, and queue.</p>
+<p>Union-find also works: union each person with all of their dislikes' first enemy, and fail if a person ends up in the same set as one of their enemies.</p>
+<hr>
 <h2>math</h2>
 <p class="when">Sat 05 Dec, 11:30</p>
 <h3>Saturday: the 37% rule for one-way choices</h3>
@@ -64,43 +98,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <hr class="ans">
 <h3>Answer</h3>
 <p>Example with a personal repo: without upkeep, dependencies go stale, tests start failing quietly, and the README stops matching reality. It's a hilltop if deploys rely on manual steps I remember only in my head, because one interruption breaks it. It becomes a bowl once I add a CI run and a scripted deploy, so drift gets flagged and corrected automatically. The fix is a 15-minute weekly maintenance slot, paying a small entropy tax regularly rather than a large one later.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Sat 05 Dec, 06:05</p>
-<h3>Saturday: Mobile system design (offline sync and conflict resolution)</h3>
-<p>Field and enterprise apps live on bad networks, and every silently lost edit becomes a support ticket or a compliance problem. Sync bugs rarely show up in QA. They show up weeks later as corrupted records spread across thousands of devices.</p>
-<p><b>Scenario:</b> You own a field-inspection app. Technicians work offline for up to three days, edit multi-section forms, and attach 5–20 photos (about 4 MB each). The backend is REST with ETags, and the team won't build a CRDT or operational-transform service. Two technicians sometimes edit the same inspection. Requirements: no lost edits, no duplicate photos, and sync must finish even if the app is killed on cellular.</p>
-<p><b>Recall first</b></p>
-<ol>
-<li>What is the unit of sync: the document, the field, or the operation?</li>
-<li>How do you get exactly-once effects over an at-least-once transport?</li>
-<li>What would you do and why?</li>
-</ol>
-<p>---</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Use a persistent outbox (an operation log in SQLite) with field-level patches.</p>
-<ul>
-<li>Each patch carries a client UUID idempotency key and the base ETag.</li>
-<li>The server applies a patch with <code>If-Match</code>. On a 412, the client fetches the latest version and rebases field by field. Edits to different fields merge automatically. If both sides changed the same field, the app shows a conflict for the technician to resolve.</li>
-<li>Photos go through a background <code>URLSession</code> as file-based uploads, content-addressed by SHA-256. A metadata op that references a photo depends on that upload finishing first.</li>
-<li>An op is deleted only after the server acknowledges it.</li>
-</ul>
-<p><b>Rejected:</b></p>
-<ul>
-<li>Whole-document last-write-wins: it silently drops a colleague's edits.</li>
-<li>CRDTs: they need backend changes and are overkill for structured forms.</li>
-<li>Syncing on save: the sync dies when the app is suspended or killed.</li>
-</ul>
-<p><b>Main risk:</b> Op ordering and dependencies during replay after a crash. Without idempotency keys, retries create duplicates.</p>
-<p><b>Common mistake:</b> Treating "request sent" as success, or uploading <code>Data</code> from memory. Background sessions need file uploads and must be reconnected to their session identifier on relaunch.</p>
-<pre>struct PendingOp: Codable {
-    let id: UUID          // Idempotency-Key header
-    let recordID: String
-    let baseETag: String  // If-Match
-    let patch: [String: JSONValue]
-    let dependsOn: [String] // photo hashes that must upload first
-}</pre>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
