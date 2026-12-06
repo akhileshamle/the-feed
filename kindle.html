@@ -23,7 +23,28 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sun 06 Dec, 06:05</p>
+<p class="when">Updated Sun 06 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Sun 06 Dec, 11:15</p>
+<h3>Sunday: Signal vs. Noise (σ/√N) + Weekly Review</h3>
+<p><b>The idea:</b> Any single measurement mixes real signal with random noise. Averaging N independent measurements shrinks the noise by √N, so the average is more trustworthy than any one point. To halve the noise you need 4x the data, not 2x.</p>
+<p><b>Question for today:</b> A daily metric (say, your commute time) has a typical day-to-day swing of σ = 10 minutes. Roughly how many days of data do you need before the average is accurate to about ±2 minutes?</p>
+<p><b>Weekly recap (Mon-Sat):</b></p>
+<ul>
+<li><b>Mon, Fermi:</b> N = a x b x c. Size it to the nearest order of magnitude.</li>
+<li><b>Tue, Dimensional analysis:</b> [LHS] = [RHS]. Check claims by their units.</li>
+<li><b>Wed, Conservation:</b> E_in = E_out + dE_stored. Ask where the time, money or attention went.</li>
+<li><b>Thu, F = ma:</b> Find the force and the inertia in any change.</li>
+<li><b>Fri, Feedback loops:</b> dx/dt = kx. k&gt;0 compounds, k&lt;0 stabilizes.</li>
+<li><b>Sat, Entropy and stability:</b> dS &gt;= 0 and d²U/dx² &gt; 0. Order decays without maintenance; is the routine robust or fragile?</li>
+</ul>
+<p><b>Which one did I actually use this week?</b></p>
+<p><b>2-minute exercise:</b> Write down your last 5 values of any number you track (sleep hours, spend, workout reps). Compute the average and the rough spread. Is your latest value outside that spread, or inside it? Only react if it is clearly outside.</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>The standard error is σ/√N. Set 10/√N = 2, so √N = 5 and N = 25 days. Check: 4 days gives ±5; 25 days gives ±2. Precision gets expensive fast, since each halving of the noise costs 4x the data.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Sun 06 Dec, 06:05</p>
 <h3>Sunday: Engineering Judgment — Reviewing an Oversized Migration PR</h3>
@@ -81,29 +102,6 @@ for s in 1..n:
 return true</pre>
 <p><b>Complexity:</b> Time is O(n + E), since each node and edge is visited once. Space is O(n + E) for the adjacency list, colors, and queue.</p>
 <p>Union-find also works: union each person with all of their dislikes' first enemy, and fail if a person ends up in the same set as one of their enemies.</p>
-<hr>
-<h2>math</h2>
-<p class="when">Sat 05 Dec, 11:30</p>
-<h3>Saturday: the 37% rule for one-way choices</h3>
-<p>When options arrive one at a time and you can't go back, look at the first 37% without choosing any, and note the best. Then take the first option that beats everything you saw. This gives roughly a 37% chance of landing the single best option.</p>
-<p><b>Problem:</b> You are hiring a contractor to fix a bug in a legacy system. You will interview 30 candidates, one per day, and must accept or reject each on the spot with no callbacks. Using the 37% rule:</p>
-<ol>
-<li>How many candidates do you only observe, rounded to the nearest whole number?</li>
-<li>The observed candidates have scores of 62, 71, 68, 74, 65, 70, 73, 69, 66, 72, 67. Then the next candidates score 70, 73, 76, 81. Which one do you hire?</li>
-</ol>
-<p><b>Try it first:</b></p>
-<ul>
-<li>Compute 0.37 × 30 and round. Count the scores listed to check it matches.</li>
-<li>Find the highest score in the observation phase.</li>
-<li>Walk through the later scores in order and stop at the first that beats that highest score.</li>
-</ul>
-<p><b>Why it matters:</b> The same logic applies to apartment hunting, job offers with deadlines or any decision where rejected options vanish: it gives a rule that stops you choosing too early or waiting forever.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ol>
-<li>0.37 × 30 = 11.1, so observe 11 candidates. The list has 11 scores, which matches.</li>
-<li>The highest observed score is 74. Next scores: 70 (no), 73 (no), 76 (beats 74, hire). You hire the candidate who scored <b>76</b>, even though 81 came later. The rule only gives about a 37% chance of getting the very best, so it can miss.</li>
-</ol>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
