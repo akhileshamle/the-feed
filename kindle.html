@@ -23,7 +23,33 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 07 Dec, 06:05</p>
+<p class="when">Updated Mon 07 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Mon 07 Dec, 11:15</p>
+<h3>Monday: Fermi Estimation (N = a × b × c ...)</h3>
+<p><b>The idea:</b> Break a big, fuzzy number into a few smaller pieces you can guess. Multiply them. Errors in your guesses tend to partly cancel, so you usually land within a factor of 10 of the truth, which is often enough to decide.</p>
+<p><b>Question:</b> How many cups of coffee does a city of 1 million people drink per day, and roughly how much money is that per year?</p>
+<p><b>Application (money):</b> Before paying for a subscription, estimate its cost per use. Cost per month ÷ times used per month. If you pay $15 for a service and use it twice, it's about $7 per use. Is that worth it? Estimating makes the decision clear without a spreadsheet.</p>
+<p><b>2-minute exercise:</b> Estimate how many emails you send and receive per year.</p>
+<ul>
+<li>Per day: sent (a) + received (b)</li>
+<li>Working days per year (c): about 250</li>
+<li>Multiply: N = (a + b) × c</li>
+<li>Write a range (low and high), not one number.</li>
+</ul>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>People who drink coffee: 1,000,000 × 50% = 500,000</li>
+<li>Cups per drinker per day: about 2</li>
+<li>Cups per day: 500,000 × 2 = <b>~1,000,000 cups/day</b></li>
+<li>Price per cup: about $3 (mix of home-brewed and café)</li>
+<li>Per day: 1,000,000 × $3 = $3M</li>
+<li>Per year: $3M × 365 ≈ <b>~$1 billion</b></li>
+</ul>
+<p>Order of magnitude: about $10⁹ per year. The exact value could be 3× off either way, but the scale is right.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Mon 07 Dec, 06:05</p>
 <h3>Monday: Swift Internals (Copy-on-Write)</h3>
@@ -82,28 +108,6 @@ for v in 0..maxV:
     prev1 = cur
 return prev1</pre>
 <p><b>Complexity:</b> Time O(n + maxV), space O(maxV) for the points array (O(1) extra for the DP itself). If <code>maxV</code> is huge, sort the distinct values instead: O(n log n) time, and only reset the "take" option when consecutive values differ by more than 1.</p>
-<hr>
-<h2>math</h2>
-<p class="when">Sun 06 Dec, 11:25</p>
-<h3>Sunday: Patterns</h3>
-<p>Constant differences (+5 each step) mean linear growth. Constant ratios (×1.2 each step) mean exponential growth. Check both before you extrapolate.</p>
-<p><b>Problem:</b> A startup's monthly cloud bill for months 1-4 was $1,600, $2,000, $2,500, $3,125. A teammate says, "It's rising about $625 a month, so month 6 will be about $4,375." Is the pattern linear or exponential, and what should month 6 actually be?</p>
-<p><b>Try it first:</b></p>
-<ul>
-<li>Subtract each month from the next. Are the differences equal?</li>
-<li>Divide each month by the one before. Are the ratios equal?</li>
-<li>Once you know the pattern, apply it for two more months, not one.</li>
-</ul>
-<p><b>Why it matters:</b> Costs, user growth, debt and infections often grow by a percentage rather than a fixed amount. A linear guess on an exponential trend looks fine early, then misses badly.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>Differences: 2,000 − 1,600 = 400; 2,500 − 2,000 = 500; 3,125 − 2,500 = 625. Not constant, so not linear.</li>
-<li>Ratios: 2,000 / 1,600 = 1.25; 2,500 / 2,000 = 1.25; 3,125 / 2,500 = 1.25. Constant, so <b>exponential at +25% per month</b>.</li>
-<li>Month 5: 3,125 × 1.25 = 3,906.25.</li>
-<li>Month 6: 3,906.25 × 1.25 ≈ <b>$4,883</b>.</li>
-<li>The teammate's linear guess of $4,375 is about $508 too low (roughly 10%), and the gap keeps widening each month.</li>
-</ul>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
