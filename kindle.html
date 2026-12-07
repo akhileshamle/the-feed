@@ -23,7 +23,28 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 07 Dec, 11:15</p>
+<p class="when">Updated Mon 07 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Mon 07 Dec, 11:25</p>
+<h3>Monday: Expected value</h3>
+<p>Expected value is the average result if you could repeat a choice many times: multiply each outcome's payoff by its probability, then add them up. Use it to compare options where the outcomes are uncertain.</p>
+<p><b>Problem:</b> You're deciding whether to ship a risky database migration this week. If it works (80%), you save the team 10 hours a week for the next 20 weeks. If it fails (20%), you lose 30 hours fixing it, and you save nothing. Ignoring the cost of doing the migration itself, what is the expected net hours gained? Should you ship?</p>
+<p><b>Try it first:</b></p>
+<ul>
+<li>Work out the payoff in hours for each outcome separately. Is the failure payoff positive or negative?</li>
+<li>Multiply each payoff by its probability.</li>
+<li>Add the two results and check whether the sum is above zero.</li>
+</ul>
+<p><b>Why it matters:</b> Most real choices (features, investments, job moves) have uncertain payoffs, and EV stops you from being swayed by the single best or worst case.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Success payoff: 10 hours × 20 weeks = 200 hours</li>
+<li>Failure payoff: −30 hours</li>
+<li>EV = 0.8 × 200 + 0.2 × (−30) = 160 − 6 = <b>154 hours</b></li>
+</ul>
+<p>The EV is strongly positive, so ship it, as long as the migration's own cost is well below 154 hours and a 20% chance of losing 30 hours is survivable for the team.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Mon 07 Dec, 11:15</p>
 <h3>Monday: Fermi Estimation (N = a × b × c ...)</h3>
@@ -80,34 +101,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
         return storage
     }
 }</pre>
-<hr>
-<h2>dsa</h2>
-<p class="when">Sun 06 Dec, 14:00</p>
-<h3>Sunday: Dynamic Programming (1D)</h3>
-<p><b>When to reach for it:</b> The best answer at position <i>i</i> depends on a few earlier positions, and the same subproblems would otherwise be recomputed.</p>
-<p><b>Problem: Delete and Earn.</b> Given an integer array <code>nums</code>, you may pick any number <code>x</code> and earn <code>x</code> points, but then you must delete every <code>x-1</code> and <code>x+1</code> from the array. Each pick deletes only one copy of <code>x</code> itself, so you can take all copies of <code>x</code> for <code>x</code> points each. Return the maximum points.</p>
-<p>Example: <code>nums = [3, 4, 2]</code> → pick 4 (earn 4), which deletes 3; then pick 2 (earn 2). Total 6.</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force, and what is its cost?</li>
-<li>What key observation turns this into a known 1D DP?</li>
-<li>What time and space should you target?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force tries every subset of values, respecting the adjacency conflicts, which is exponential. The key observation is that only the value matters, not position. Sum the points per value: <code>points[v] = v * count(v)</code>. Taking value <code>v</code> forbids <code>v-1</code> and <code>v+1</code>, which is exactly House Robber on the array <code>points</code> indexed by value. At each value, either skip it (carry the best so far) or take it (add to the best from two values back).</p>
-<pre>maxV = max(nums)
-points = array of size maxV+1, all 0
-for x in nums: points[x] += x
-
-prev2 = 0   # best up to v-2
-prev1 = 0   # best up to v-1
-for v in 0..maxV:
-    cur = max(prev1, prev2 + points[v])
-    prev2 = prev1
-    prev1 = cur
-return prev1</pre>
-<p><b>Complexity:</b> Time O(n + maxV), space O(maxV) for the points array (O(1) extra for the DP itself). If <code>maxV</code> is huge, sort the distinct values instead: O(n log n) time, and only reset the "take" option when consecutive values differ by more than 1.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
