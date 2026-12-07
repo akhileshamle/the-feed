@@ -23,7 +23,38 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sun 06 Dec, 14:00</p>
+<p class="when">Updated Mon 07 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Mon 07 Dec, 06:05</p>
+<h3>Monday: Swift Internals (Copy-on-Write)</h3>
+<p><b>Why it matters:</b> CoW only works if storage stays uniquely referenced at the moment of mutation, and a single extra retain turns an O(1) edit into an O(n) buffer copy. These copies rarely show up in code review. They usually surface as hitches in Instruments under <code>swift_allocObject</code> and <code>memcpy</code>.</p>
+<p><b>Scenario:</b> Your editor holds a <code>TextBuffer</code> struct backed by a final class storing about 40 MB of glyph runs. Documents live in <code>var docs: [DocID: TextBuffer]</code>. Each keystroke calls:</p>
+<pre>if var buf = docs[id] { buf.insert(ch, at: i); docs[id] = buf }</pre>
+<p>Time Profiler shows a full storage copy per keystroke. The constraint: <code>TextBuffer</code> must keep value semantics, because undo snapshots and background diffing rely on it, so turning it into a class is not an option.</p>
+<p><b>Recall first</b></p>
+<ol>
+<li>Why does this pattern copy even though <code>insert</code> checks <code>isKnownUniquelyReferenced</code>?</li>
+<li>Which access pattern mutates the dictionary value in place, and through which accessor?</li>
+<li>What would you do and why?</li>
+</ol>
+<p>---</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Mutate in place with <code>docs[id]?.insert(ch, at: i)</code>. Dictionary's subscript <code>_modify</code> accessor yields the value inout without retaining it, so the storage stays unique. In the original code, <code>buf</code> and the dictionary entry both reference the same storage, so the uniqueness check fails and the buffer copies. If an undo snapshot still holds the old storage, the copy is correct behavior. In that case, store undo history as diffs, not whole buffers.</p>
+<p><b>Rejected alternatives:</b></p>
+<ul>
+<li><b>Make it a class.</b> This breaks snapshot isolation and makes background diffing race-prone.</li>
+<li><b>Bypass the uniqueness check with <code>Unmanaged</code>.</b> This silently corrupts snapshots.</li>
+</ul>
+<p><b>Main risk:</b> Any future code path that holds a temporary copy reintroduces the cliff without warning. Add a performance test or a signpost that counts storage clones.</p>
+<p><b>Common mistake:</b> Putting the CoW check in only some mutating methods, or calling it on a copied local instead of <code>self</code>. Every mutating path must go through one accessor:</p>
+<pre>private var storageForWriting: Storage {
+    mutating get {
+        if !isKnownUniquelyReferenced(&amp;storage) { storage = storage.clone() }
+        return storage
+    }
+}</pre>
+<hr>
 <h2>dsa</h2>
 <p class="when">Sun 06 Dec, 14:00</p>
 <h3>Sunday: Dynamic Programming (1D)</h3>
@@ -73,27 +104,6 @@ return prev1</pre>
 <li>Month 6: 3,906.25 × 1.25 ≈ <b>$4,883</b>.</li>
 <li>The teammate's linear guess of $4,375 is about $508 too low (roughly 10%), and the gap keeps widening each month.</li>
 </ul>
-<hr>
-<h2>physics</h2>
-<p class="when">Sun 06 Dec, 11:15</p>
-<h3>Sunday: Signal vs. Noise (σ/√N) + Weekly Review</h3>
-<p><b>The idea:</b> Any single measurement mixes real signal with random noise. Averaging N independent measurements shrinks the noise by √N, so the average is more trustworthy than any one point. To halve the noise you need 4x the data, not 2x.</p>
-<p><b>Question for today:</b> A daily metric (say, your commute time) has a typical day-to-day swing of σ = 10 minutes. Roughly how many days of data do you need before the average is accurate to about ±2 minutes?</p>
-<p><b>Weekly recap (Mon-Sat):</b></p>
-<ul>
-<li><b>Mon, Fermi:</b> N = a x b x c. Size it to the nearest order of magnitude.</li>
-<li><b>Tue, Dimensional analysis:</b> [LHS] = [RHS]. Check claims by their units.</li>
-<li><b>Wed, Conservation:</b> E_in = E_out + dE_stored. Ask where the time, money or attention went.</li>
-<li><b>Thu, F = ma:</b> Find the force and the inertia in any change.</li>
-<li><b>Fri, Feedback loops:</b> dx/dt = kx. k&gt;0 compounds, k&lt;0 stabilizes.</li>
-<li><b>Sat, Entropy and stability:</b> dS &gt;= 0 and d²U/dx² &gt; 0. Order decays without maintenance; is the routine robust or fragile?</li>
-</ul>
-<p><b>Which one did I actually use this week?</b></p>
-<p><b>2-minute exercise:</b> Write down your last 5 values of any number you track (sleep hours, spend, workout reps). Compute the average and the rough spread. Is your latest value outside that spread, or inside it? Only react if it is clearly outside.</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>The standard error is σ/√N. Set 10/√N = 2, so √N = 5 and N = 25 days. Check: 4 days gives ±5; 25 days gives ±2. Precision gets expensive fast, since each halving of the noise costs 4x the data.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
