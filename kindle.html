@@ -23,7 +23,34 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 07 Dec, 11:25</p>
+<p class="when">Updated Mon 07 Dec, 14:00</p>
+<h2>dsa</h2>
+<p class="when">Mon 07 Dec, 14:00</p>
+<h3>Monday: Arrays and Hashing</h3>
+<p><b>When to reach for it:</b> When you need to answer "have I seen this before?" or "what's the sum over a range?" repeatedly, trading memory for speed.</p>
+<p><b>Problem: Longest Subarray with Sum K</b> Given an integer array <code>nums</code> (may include negatives) and an integer <code>k</code>, return the length of the longest contiguous subarray whose sum equals <code>k</code>. Return 0 if none exists.</p>
+<p>Example: <code>nums = [1, -1, 5, -2, 3]</code>, <code>k = 3</code> → <code>4</code> (subarray <code>[1, -1, 5, -2]</code>).</p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force, and its cost?</li>
+<li>What is the key observation that lets you avoid checking every subarray? (Hint: why won't a sliding window work with negatives?)</li>
+<li>What time and space should you target?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> Brute force checks every start and end pair, summing each range: O(n²) with a running sum, O(n³) without. The key observation is that the sum of <code>nums[i+1..j]</code> equals <code>prefix[j] - prefix[i]</code>. So a subarray ending at <code>j</code> sums to <code>k</code> exactly when some earlier prefix equals <code>prefix[j] - k</code>. Store the <i>first</i> index at which each prefix sum appears in a hash map, since the earliest index gives the longest length. Seed the map with <code>{0: -1}</code> so subarrays starting at index 0 are counted.</p>
+<pre>first = {0: -1}
+prefix = 0
+best = 0
+for j, x in enumerate(nums):
+    prefix += x
+    if prefix - k in first:
+        best = max(best, j - first[prefix - k])
+    if prefix not in first:
+        first[prefix] = j
+return best</pre>
+<p><b>Complexity:</b> Time O(n), space O(n).</p>
+<hr>
 <h2>math</h2>
 <p class="when">Mon 07 Dec, 11:25</p>
 <h3>Monday: Expected value</h3>
@@ -70,37 +97,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>Per year: $3M × 365 ≈ <b>~$1 billion</b></li>
 </ul>
 <p>Order of magnitude: about $10⁹ per year. The exact value could be 3× off either way, but the scale is right.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Mon 07 Dec, 06:05</p>
-<h3>Monday: Swift Internals (Copy-on-Write)</h3>
-<p><b>Why it matters:</b> CoW only works if storage stays uniquely referenced at the moment of mutation, and a single extra retain turns an O(1) edit into an O(n) buffer copy. These copies rarely show up in code review. They usually surface as hitches in Instruments under <code>swift_allocObject</code> and <code>memcpy</code>.</p>
-<p><b>Scenario:</b> Your editor holds a <code>TextBuffer</code> struct backed by a final class storing about 40 MB of glyph runs. Documents live in <code>var docs: [DocID: TextBuffer]</code>. Each keystroke calls:</p>
-<pre>if var buf = docs[id] { buf.insert(ch, at: i); docs[id] = buf }</pre>
-<p>Time Profiler shows a full storage copy per keystroke. The constraint: <code>TextBuffer</code> must keep value semantics, because undo snapshots and background diffing rely on it, so turning it into a class is not an option.</p>
-<p><b>Recall first</b></p>
-<ol>
-<li>Why does this pattern copy even though <code>insert</code> checks <code>isKnownUniquelyReferenced</code>?</li>
-<li>Which access pattern mutates the dictionary value in place, and through which accessor?</li>
-<li>What would you do and why?</li>
-</ol>
-<p>---</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Mutate in place with <code>docs[id]?.insert(ch, at: i)</code>. Dictionary's subscript <code>_modify</code> accessor yields the value inout without retaining it, so the storage stays unique. In the original code, <code>buf</code> and the dictionary entry both reference the same storage, so the uniqueness check fails and the buffer copies. If an undo snapshot still holds the old storage, the copy is correct behavior. In that case, store undo history as diffs, not whole buffers.</p>
-<p><b>Rejected alternatives:</b></p>
-<ul>
-<li><b>Make it a class.</b> This breaks snapshot isolation and makes background diffing race-prone.</li>
-<li><b>Bypass the uniqueness check with <code>Unmanaged</code>.</b> This silently corrupts snapshots.</li>
-</ul>
-<p><b>Main risk:</b> Any future code path that holds a temporary copy reintroduces the cliff without warning. Add a performance test or a signpost that counts storage clones.</p>
-<p><b>Common mistake:</b> Putting the CoW check in only some mutating methods, or calling it on a copied local instead of <code>self</code>. Every mutating path must go through one accessor:</p>
-<pre>private var storageForWriting: Storage {
-    mutating get {
-        if !isKnownUniquelyReferenced(&amp;storage) { storage = storage.clone() }
-        return storage
-    }
-}</pre>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
