@@ -23,7 +23,19 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Tue 08 Dec, 06:05</p>
+<p class="when">Updated Tue 08 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Tue 08 Dec, 11:15</p>
+<h3>Tuesday: Dimensional Analysis, [LHS] = [RHS]</h3>
+<p><b>The idea:</b> Every quantity carries units, and both sides of an equation must carry the same ones. If they don't, the claim is wrong, however confident it sounds. Checking units takes seconds and catches errors that arguments and spreadsheets hide.</p>
+<p><b>Question for today:</b> A startup pitch says: "Our customer acquisition cost is $50, so each customer pays for itself in 5 months." What units must the missing number have, and what is it?</p>
+<p><b>Real-life application (money):</b> A fund advertises "8% return." Ask: per what? Per year, per quarter, since inception? $8 gained is a different dimension from 8% (dimensionless), and 8% per month is a different thing from 8% per year. Mixing "per year" and "per month" is a common way fees and returns get misread. Always attach the time unit before comparing two numbers.</p>
+<p><b>2-minute exercise:</b> Pick one number you saw today (a price, a subscription, a commute, a calorie count). Write it with full units, for example "$12 / month". Convert it to a per-year or per-day figure. Note what changes in how it feels.</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>Payback time = CAC / (revenue per customer per time). Units: $ / ($/month) = months. For the claim to hold, the missing number must be in <b>$ per month per customer</b>, and it equals $50 / 5 months = <b>$10/month</b>. Note that it should be <i>gross margin</i> per month, not revenue. If margin is 50%, revenue must be $20/month for the same 5-month payback.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Tue 08 Dec, 06:05</p>
 <h3>Tuesday: Concurrency</h3>
@@ -76,27 +88,6 @@ for j, x in enumerate(nums):
         first[prefix] = j
 return best</pre>
 <p><b>Complexity:</b> Time O(n), space O(n).</p>
-<hr>
-<h2>math</h2>
-<p class="when">Mon 07 Dec, 11:25</p>
-<h3>Monday: Expected value</h3>
-<p>Expected value is the average result if you could repeat a choice many times: multiply each outcome's payoff by its probability, then add them up. Use it to compare options where the outcomes are uncertain.</p>
-<p><b>Problem:</b> You're deciding whether to ship a risky database migration this week. If it works (80%), you save the team 10 hours a week for the next 20 weeks. If it fails (20%), you lose 30 hours fixing it, and you save nothing. Ignoring the cost of doing the migration itself, what is the expected net hours gained? Should you ship?</p>
-<p><b>Try it first:</b></p>
-<ul>
-<li>Work out the payoff in hours for each outcome separately. Is the failure payoff positive or negative?</li>
-<li>Multiply each payoff by its probability.</li>
-<li>Add the two results and check whether the sum is above zero.</li>
-</ul>
-<p><b>Why it matters:</b> Most real choices (features, investments, job moves) have uncertain payoffs, and EV stops you from being swayed by the single best or worst case.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>Success payoff: 10 hours × 20 weeks = 200 hours</li>
-<li>Failure payoff: −30 hours</li>
-<li>EV = 0.8 × 200 + 0.2 × (−30) = 160 − 6 = <b>154 hours</b></li>
-</ul>
-<p>The EV is strongly positive, so ship it, as long as the migration's own cost is well below 154 hours and a 20% chance of losing 30 hours is survivable for the team.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
