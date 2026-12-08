@@ -23,7 +23,29 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Tue 08 Dec, 11:15</p>
+<p class="when">Updated Tue 08 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Tue 08 Dec, 11:25</p>
+<h3>Tuesday: Bayes</h3>
+<p>Posterior odds = prior odds × likelihood ratio. Start with how likely something was before the evidence (as odds), then multiply by how much more likely the evidence is if it's true than if it's false.</p>
+<p><b>Problem:</b> A security scanner reviews commits. Only 2% of commits contain a real vulnerability. The scanner flags 80% of vulnerable commits, but it also flags 8% of clean ones. A commit gets flagged. What is the chance it actually contains a vulnerability?</p>
+<p><b>Try it first:</b></p>
+<ul>
+<li>Turn the 2% prior into odds (vulnerable : clean).</li>
+<li>The likelihood ratio is P(flag | vulnerable) ÷ P(flag | clean).</li>
+<li>Multiply, then convert the odds back to a probability with odds ÷ (1 + odds).</li>
+</ul>
+<p><b>Why it matters:</b> A "positive" result from a rare-event detector (alerts, tests, medical screens, fraud checks) is often wrong, because the low prior outweighs a decent-looking accuracy.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Prior odds = 2 : 98 = 1 : 49</li>
+<li>Likelihood ratio = 0.80 / 0.08 = 10</li>
+<li>Posterior odds = (1/49) × 10 = 10/49 ≈ 0.204</li>
+<li>Probability = 10 / (10 + 49) = 10/59 ≈ <b>17%</b></li>
+</ul>
+<p>Even after a flag, about 5 in 6 flagged commits are clean.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Tue 08 Dec, 11:15</p>
 <h3>Tuesday: Dimensional Analysis, [LHS] = [RHS]</h3>
@@ -61,33 +83,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <pre>if let t = inFlight[url] { waiters[url, default: 0] += 1; return try await join(t, url) }
 let t = Task { try await download(url) }
 inFlight[url] = t; waiters[url] = 1   // before any await</pre>
-<hr>
-<h2>dsa</h2>
-<p class="when">Mon 07 Dec, 14:00</p>
-<h3>Monday: Arrays and Hashing</h3>
-<p><b>When to reach for it:</b> When you need to answer "have I seen this before?" or "what's the sum over a range?" repeatedly, trading memory for speed.</p>
-<p><b>Problem: Longest Subarray with Sum K</b> Given an integer array <code>nums</code> (may include negatives) and an integer <code>k</code>, return the length of the longest contiguous subarray whose sum equals <code>k</code>. Return 0 if none exists.</p>
-<p>Example: <code>nums = [1, -1, 5, -2, 3]</code>, <code>k = 3</code> → <code>4</code> (subarray <code>[1, -1, 5, -2]</code>).</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force, and its cost?</li>
-<li>What is the key observation that lets you avoid checking every subarray? (Hint: why won't a sliding window work with negatives?)</li>
-<li>What time and space should you target?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force checks every start and end pair, summing each range: O(n²) with a running sum, O(n³) without. The key observation is that the sum of <code>nums[i+1..j]</code> equals <code>prefix[j] - prefix[i]</code>. So a subarray ending at <code>j</code> sums to <code>k</code> exactly when some earlier prefix equals <code>prefix[j] - k</code>. Store the <i>first</i> index at which each prefix sum appears in a hash map, since the earliest index gives the longest length. Seed the map with <code>{0: -1}</code> so subarrays starting at index 0 are counted.</p>
-<pre>first = {0: -1}
-prefix = 0
-best = 0
-for j, x in enumerate(nums):
-    prefix += x
-    if prefix - k in first:
-        best = max(best, j - first[prefix - k])
-    if prefix not in first:
-        first[prefix] = j
-return best</pre>
-<p><b>Complexity:</b> Time O(n), space O(n).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
