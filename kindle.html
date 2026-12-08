@@ -23,7 +23,33 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 07 Dec, 14:00</p>
+<p class="when">Updated Tue 08 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Tue 08 Dec, 06:05</p>
+<h3>Tuesday: Concurrency</h3>
+<p><b>Why this matters:</b> Actor reentrancy and cancellation interact badly with shared in-flight work, and the result is duplicate network calls or cancelled results reaching callers who never cancelled. Under fast scrolling this shows up as bandwidth spikes, flicker, and jank that only appear on real devices.</p>
+<p><b>Scenario:</b> A <code>ThumbnailLoader</code> actor deduplicates requests by URL. Cells call <code>await loader.image(for:)</code> inside <code>.task</code>, so callers are cancelled constantly as cells scroll off-screen. Several cells can share one URL. Constraint: you can't afford duplicate downloads on cellular, and you must not cancel a download that another visible cell still needs.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>Where does reentrancy break a naive "check cache, else download, then store" actor method?</li>
+<li>If the shared download is a child of the first caller's task, what happens when that caller cancels?</li>
+<li>What would you do and why?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Store an unstructured <code>Task&lt;UIImage, Error&gt;</code> in an <code>inFlight[url]</code> dictionary <i>before</i> the first <code>await</code>. Keep a reference count of waiters per URL. Each caller awaits the task's value inside <code>withTaskCancellationHandler</code>. On cancel, the handler decrements the count, and the shared task is cancelled only when the count reaches zero.</p>
+<p><b>Rejected:</b></p>
+<ul>
+<li><b>Naive check-then-await:</b> reentrancy lets a second caller pass the cache check while the first is suspended, so you get duplicate downloads.</li>
+<li><b><code>async let</code> or a task group owned by the first caller:</b> cancellation propagates from that caller, so every other waiter gets <code>CancellationError</code>.</li>
+<li><b>Never cancelling:</b> wastes bandwidth while the user flings through the list.</li>
+</ul>
+<p><b>Main risk:</b> The refcount bookkeeping races, because the cancellation handler runs synchronously and off the actor. It has to hop back with <code>Task { await self.release(url) }</code>. A late release can then cancel a task that a new caller just joined, so key each entry by a token, not only by URL.</p>
+<p><b>Common mistake:</b> Clearing <code>inFlight[url]</code> only on success. A failed or cancelled task stays cached forever, and every later request for that URL fails instantly.</p>
+<pre>if let t = inFlight[url] { waiters[url, default: 0] += 1; return try await join(t, url) }
+let t = Task { try await download(url) }
+inFlight[url] = t; waiters[url] = 1   // before any await</pre>
+<hr>
 <h2>dsa</h2>
 <p class="when">Mon 07 Dec, 14:00</p>
 <h3>Monday: Arrays and Hashing</h3>
@@ -71,32 +97,6 @@ return best</pre>
 <li>EV = 0.8 × 200 + 0.2 × (−30) = 160 − 6 = <b>154 hours</b></li>
 </ul>
 <p>The EV is strongly positive, so ship it, as long as the migration's own cost is well below 154 hours and a 20% chance of losing 30 hours is survivable for the team.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Mon 07 Dec, 11:15</p>
-<h3>Monday: Fermi Estimation (N = a × b × c ...)</h3>
-<p><b>The idea:</b> Break a big, fuzzy number into a few smaller pieces you can guess. Multiply them. Errors in your guesses tend to partly cancel, so you usually land within a factor of 10 of the truth, which is often enough to decide.</p>
-<p><b>Question:</b> How many cups of coffee does a city of 1 million people drink per day, and roughly how much money is that per year?</p>
-<p><b>Application (money):</b> Before paying for a subscription, estimate its cost per use. Cost per month ÷ times used per month. If you pay $15 for a service and use it twice, it's about $7 per use. Is that worth it? Estimating makes the decision clear without a spreadsheet.</p>
-<p><b>2-minute exercise:</b> Estimate how many emails you send and receive per year.</p>
-<ul>
-<li>Per day: sent (a) + received (b)</li>
-<li>Working days per year (c): about 250</li>
-<li>Multiply: N = (a + b) × c</li>
-<li>Write a range (low and high), not one number.</li>
-</ul>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>People who drink coffee: 1,000,000 × 50% = 500,000</li>
-<li>Cups per drinker per day: about 2</li>
-<li>Cups per day: 500,000 × 2 = <b>~1,000,000 cups/day</b></li>
-<li>Price per cup: about $3 (mix of home-brewed and café)</li>
-<li>Per day: 1,000,000 × $3 = $3M</li>
-<li>Per year: $3M × 365 ≈ <b>~$1 billion</b></li>
-</ul>
-<p>Order of magnitude: about $10⁹ per year. The exact value could be 3× off either way, but the scale is right.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
