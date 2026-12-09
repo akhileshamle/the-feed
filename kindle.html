@@ -23,7 +23,39 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Wed 09 Dec, 11:25</p>
+<p class="when">Updated Wed 09 Dec, 14:07</p>
+<h2>dsa</h2>
+<p class="when">Wed 09 Dec, 14:07</p>
+<h3>Wednesday: Binary search (on the answer)</h3>
+<p><b>When to reach for it:</b> When you can test "is value X good enough?" quickly and the answer flips from no to yes exactly once as X grows (monotonic feasibility).</p>
+<p><b>Problem: Split array into k parts with minimum largest sum.</b> Given an array of positive integers <code>nums</code> and an integer <code>k</code>, split <code>nums</code> into <code>k</code> contiguous non-empty subarrays so that the largest subarray sum is as small as possible. Return that sum.</p>
+<p>Example: <code>nums = [7, 2, 5, 10, 8]</code>, <code>k = 2</code> → <code>18</code> (split as <code>[7,2,5]</code> and <code>[10,8]</code>).</p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force?</li>
+<li>What is the key observation that enables binary search?</li>
+<li>What time and space should you target?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> Brute force tries every way to place k-1 cuts, which is exponential (or O(n²·k) with DP). The key observation is that the answer lies between <code>max(nums)</code> and <code>sum(nums)</code>, and feasibility is monotonic: if a largest-sum cap <code>m</code> allows at most <code>k</code> parts, any larger cap does too. Binary search on <code>m</code>. To check a cap, greedily fill each part until adding the next number would exceed <code>m</code>, then start a new part, and count parts. The smallest cap needing at most <code>k</code> parts is the answer.</p>
+<pre>def split(nums, k):
+    lo, hi = max(nums), sum(nums)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        parts, cur = 1, 0
+        for x in nums:
+            if cur + x &gt; mid:
+                parts += 1
+                cur = 0
+            cur += x
+        if parts &lt;= k:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo</pre>
+<p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
+<hr>
 <h2>math</h2>
 <p class="when">Wed 09 Dec, 11:25</p>
 <h3>Wednesday: Rule of 72</h3>
@@ -59,32 +91,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <hr class="ans">
 <h3>Answer</h3>
 <p>7 + 9 + 1.5 + 3 = 20.5 hours accounted for. 24 − 20.5 = <b>3.5 hours</b> remain. That is the "stored" remainder: free time that exists but is not tracked, usually scattered in fragments of 10-20 minutes that are easy to lose to scrolling or task switching. The feeling of no free time comes from fragmentation, not absence. The fix is to trace where those 3.5 hours went, then reserve one block of them.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Wed 09 Dec, 07:13</p>
-<h3>Wednesday: SwiftUI and UI Performance</h3>
-<p><b>Why this matters:</b> In SwiftUI, a mutation is only cheap if it invalidates few views and leaves identity stable. When one change invalidates a whole list, a ProMotion device turns that into visible scroll hitches, and Instruments shows it as a wide band of <code>body</code> evaluations rather than a single hot function.</p>
-<p><b>Scenario:</b> You own a trading watchlist with about 500 rows in a <code>List</code>. A socket delivers a full snapshot 10×/sec into an <code>@Observable final class Watchlist { var quotes: [Quote] }</code>. Each row reads <code>watchlist.quotes[i]</code>. Scrolling hitches during market hours. The wire format is fixed, and product wants every tick visible at 120 Hz.</p>
-<p><b>Recall first:</b></p>
-<ol>
-<li>Why does one price change re-evaluate every visible row?</li>
-<li>What determines row identity here, and what breaks if it churns?</li>
-<li>What would you do and why?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Give each symbol its own <code>@Observable</code> <code>QuoteModel</code> and keep the models in a <code>[Symbol: QuoteModel]</code>. Diff each snapshot off-main, then apply only the changed fields on the main actor. <code>ForEach</code> iterates a stable <code>[Symbol]</code> array that changes only on add or remove. Each row holds its model and reads only <code>price</code> and <code>change</code>. Observation tracking then invalidates only the rows whose quotes actually changed.</p>
-<pre>ForEach(watchlist.symbols, id: \.self) { sym in
-    QuoteRow(model: watchlist.models[sym]!)
-}</pre>
-<p><b>Rejected alternatives:</b></p>
-<ul>
-<li><code>.equatable()</code> rows: the parent body still runs, the comparison costs something on every tick, and it breaks silently once a closure is captured.</li>
-<li>Throttling to 2–4 Hz: this violates the product requirement. Keep it only as a degraded mode under thermal pressure.</li>
-<li>Dropping to a UIKit diffable data source: it works, but it fragments the stack for a problem SwiftUI can solve.</li>
-</ul>
-<p><b>Main risk:</b> Model lifecycle. Removed symbols must have their models evicted, or memory grows and stale references linger. Applying 500 diffs per tick on main is also costly, so batch them in one transaction.</p>
-<p><b>Common mistake:</b> <code>ForEach(quotes, id: \.self)</code> with a <code>Hashable</code> that includes price. Every tick then creates new identities, so rows are destroyed and recreated, <code>@State</code> resets, and insert/remove animations fire in the middle of a scroll.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
