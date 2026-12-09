@@ -24,6 +24,30 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <body>
 <h1>The Feed</h1>
 <p class="when">Updated Wed 09 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Wed 09 Dec, 11:25</p>
+<h3>Wednesday: Rule of 72</h3>
+<p>Years to double ≈ 72 ÷ the annual growth rate in percent. It works for anything that compounds steadily, whether savings, debt, or a cloud bill, and it also runs in reverse: 72 ÷ years-to-double gives the rate.</p>
+<p><b>Problem:</b> Your startup's monthly cloud bill is $8,000 and grows 6% every month, compounding. Your team's budget cap is $32,000 per month.</p>
+<ol>
+<li>Using the Rule of 72, roughly how many months until the bill doubles?</li>
+<li>How many months until it hits the cap?</li>
+</ol>
+<p><b>Try it first:</b></p>
+<ul>
+<li>The rule works for any period, so here "rate" is 6 (% per month) and the answer comes out in months.</li>
+<li>Going from $8,000 to $32,000 is how many doublings?</li>
+<li>Multiply doublings by months per doubling.</li>
+</ul>
+<p><b>Why it matters:</b> Steady percentage growth feels slow at first and then arrives suddenly, so a quick doubling estimate tells you how much runway you really have.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ol>
+<li>Doubling time = 72 ÷ 6 = <b>12 months</b>.</li>
+<li>$8,000 → $16,000 → $32,000 is 2 doublings, so 2 × 12 = <b>about 24 months</b>.</li>
+</ol>
+<p>Check: 1.06^24 ≈ 4.05, so the bill is about $8,000 × 4.05 ≈ $32,400, which matches.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Wed 09 Dec, 11:25</p>
 <h3>Wednesday: Conservation laws (E_in = E_out + dE_stored)</h3>
@@ -61,28 +85,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </ul>
 <p><b>Main risk:</b> Model lifecycle. Removed symbols must have their models evicted, or memory grows and stale references linger. Applying 500 diffs per tick on main is also costly, so batch them in one transaction.</p>
 <p><b>Common mistake:</b> <code>ForEach(quotes, id: \.self)</code> with a <code>Hashable</code> that includes price. Every tick then creates new identities, so rows are destroyed and recreated, <code>@State</code> resets, and insert/remove animations fire in the middle of a scroll.</p>
-<hr>
-<h2>math</h2>
-<p class="when">Tue 08 Dec, 11:25</p>
-<h3>Tuesday: Bayes</h3>
-<p>Posterior odds = prior odds × likelihood ratio. Start with how likely something was before the evidence (as odds), then multiply by how much more likely the evidence is if it's true than if it's false.</p>
-<p><b>Problem:</b> A security scanner reviews commits. Only 2% of commits contain a real vulnerability. The scanner flags 80% of vulnerable commits, but it also flags 8% of clean ones. A commit gets flagged. What is the chance it actually contains a vulnerability?</p>
-<p><b>Try it first:</b></p>
-<ul>
-<li>Turn the 2% prior into odds (vulnerable : clean).</li>
-<li>The likelihood ratio is P(flag | vulnerable) ÷ P(flag | clean).</li>
-<li>Multiply, then convert the odds back to a probability with odds ÷ (1 + odds).</li>
-</ul>
-<p><b>Why it matters:</b> A "positive" result from a rare-event detector (alerts, tests, medical screens, fraud checks) is often wrong, because the low prior outweighs a decent-looking accuracy.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>Prior odds = 2 : 98 = 1 : 49</li>
-<li>Likelihood ratio = 0.80 / 0.08 = 10</li>
-<li>Posterior odds = (1/49) × 10 = 10/49 ≈ 0.204</li>
-<li>Probability = 10 / (10 + 49) = 10/59 ≈ <b>17%</b></li>
-</ul>
-<p>Even after a flag, about 5 in 6 flagged commits are clean.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
