@@ -23,7 +23,31 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sat 12 Dec, 11:24</p>
+<p class="when">Updated Sat 12 Dec, 11:34</p>
+<h2>math</h2>
+<p class="when">Sat 12 Dec, 11:34</p>
+<h3>Saturday: the 37% rule for one-way choices</h3>
+<p>Look at the first 37% of your options without committing, and remember the best one. Then take the first option after that which beats everything you saw. This gives about a 37% chance of landing the single best option, which is the best you can do when you can't go back.</p>
+<p><b>Problem:</b> You are viewing 25 flats, one per day, and each must be accepted or rejected on the day you see it, with no going back. You score each flat out of 100 for value.</p>
+<ol>
+<li>How many flats do you view and reject without committing?</li>
+<li>The best score among those is 71. Flats 10 to 14 then score <b>66, 71, 73, 80, 77</b>. Which flat do you take?</li>
+</ol>
+<p><b>Try it first:</b></p>
+<ul>
+<li>Multiply 25 by 0.37 and round to a whole number of flats.</li>
+<li>During the observation phase you only record scores and never accept.</li>
+<li>After it, you take the first flat that is strictly better than the benchmark. A tie doesn't count.</li>
+</ul>
+<p><b>Why it matters:</b> Hiring, apartment hunting, and picking a vendor or a collaborator all share this shape, where options arrive one at a time and rejected ones are gone. The rule tells you when to stop gathering information and start deciding.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ol>
+<li>25 × 0.37 = 9.25, so skip the first <b>9</b> flats.</li>
+<li>The benchmark is 71. Flat 10 scores 66, which is below 71, so reject it. Flat 11 scores 71, which ties and isn't better, so reject it. Flat 12 scores 73, which is above 71, so <b>take flat 12</b>.</li>
+</ol>
+<p>You take flat 12 even though flat 13 scores 80. The rule can miss the best option, and it still gives about a 37% chance of getting it, versus 1 in 25 (4%) for a random pick.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Sat 12 Dec, 11:24</p>
 <h3>Saturday: Entropy and Stability (dS ≥ 0; d²U/dx² &gt; 0)</h3>
@@ -63,38 +87,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
     let sku: String
     let kind: Kind        // .delta(Int) or .set(Int, baseVersion: Int)
 }</pre>
-<hr>
-<h2>dsa</h2>
-<p class="when">Wed 09 Dec, 14:07</p>
-<h3>Wednesday: Binary search (on the answer)</h3>
-<p><b>When to reach for it:</b> When you can test "is value X good enough?" quickly and the answer flips from no to yes exactly once as X grows (monotonic feasibility).</p>
-<p><b>Problem: Split array into k parts with minimum largest sum.</b> Given an array of positive integers <code>nums</code> and an integer <code>k</code>, split <code>nums</code> into <code>k</code> contiguous non-empty subarrays so that the largest subarray sum is as small as possible. Return that sum.</p>
-<p>Example: <code>nums = [7, 2, 5, 10, 8]</code>, <code>k = 2</code> → <code>18</code> (split as <code>[7,2,5]</code> and <code>[10,8]</code>).</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force?</li>
-<li>What is the key observation that enables binary search?</li>
-<li>What time and space should you target?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force tries every way to place k-1 cuts, which is exponential (or O(n²·k) with DP). The key observation is that the answer lies between <code>max(nums)</code> and <code>sum(nums)</code>, and feasibility is monotonic: if a largest-sum cap <code>m</code> allows at most <code>k</code> parts, any larger cap does too. Binary search on <code>m</code>. To check a cap, greedily fill each part until adding the next number would exceed <code>m</code>, then start a new part, and count parts. The smallest cap needing at most <code>k</code> parts is the answer.</p>
-<pre>def split(nums, k):
-    lo, hi = max(nums), sum(nums)
-    while lo &lt; hi:
-        mid = (lo + hi) // 2
-        parts, cur = 1, 0
-        for x in nums:
-            if cur + x &gt; mid:
-                parts += 1
-                cur = 0
-            cur += x
-        if parts &lt;= k:
-            hi = mid
-        else:
-            lo = mid + 1
-    return lo</pre>
-<p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
