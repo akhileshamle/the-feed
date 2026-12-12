@@ -23,7 +23,19 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sat 12 Dec, 06:14</p>
+<p class="when">Updated Sat 12 Dec, 11:24</p>
+<h2>physics</h2>
+<p class="when">Sat 12 Dec, 11:24</p>
+<h3>Saturday: Entropy and Stability (dS ≥ 0; d²U/dx² &gt; 0)</h3>
+<p><b>The idea:</b> Left alone, order decays: files clutter, code rots, habits slip, and fixing that costs energy. A system is stable when a small push makes it roll back to where it was (the bottom of a bowl, d²U/dx² &gt; 0); it is fragile when a small push sends it away (the top of a hill). Good design spends maintenance effort and builds bowls, not hills.</p>
+<p><b>Question:</b> Pick one routine you depend on (a morning schedule, a deploy process, a budget). If one thing goes wrong for a day, does it return to normal by itself (bowl) or does it collapse (hill)? What maintenance is it quietly consuming?</p>
+<p><b>Application (software engineering):</b> A codebase with no refactoring time accumulates entropy: dependencies age, docs drift, tests flake. A stable team has a bowl: CI catches breakage, so one bad commit gets corrected quickly. A fragile team relies on one person's memory of how to deploy. Budget a fixed slice of each sprint (say 15%) for maintenance, or entropy will take it unscheduled during an outage.</p>
+<p><b>2-minute exercise:</b> Write down one routine. Then list (1) the single point of failure that would tip it over, and (2) one 5-minute maintenance action that would turn it into a bowl. Schedule that action now.</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>Example: a weekly budget review. If I skip one week, nothing resets it, so errors pile up (a hill). The hidden maintenance is the review itself, about 20 minutes. Fix: an automatic transfer to savings plus a recurring calendar reminder. A missed week then self-corrects the next time (a bowl). Entropy is not avoided, only paid for in small, scheduled amounts.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Sat 12 Dec, 06:14</p>
 <h3>Saturday: Mobile System Design — Offline Mutation Queue</h3>
@@ -83,30 +95,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
             lo = mid + 1
     return lo</pre>
 <p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
-<hr>
-<h2>math</h2>
-<p class="when">Wed 09 Dec, 11:25</p>
-<h3>Wednesday: Rule of 72</h3>
-<p>Years to double ≈ 72 ÷ the annual growth rate in percent. It works for anything that compounds steadily, whether savings, debt, or a cloud bill, and it also runs in reverse: 72 ÷ years-to-double gives the rate.</p>
-<p><b>Problem:</b> Your startup's monthly cloud bill is $8,000 and grows 6% every month, compounding. Your team's budget cap is $32,000 per month.</p>
-<ol>
-<li>Using the Rule of 72, roughly how many months until the bill doubles?</li>
-<li>How many months until it hits the cap?</li>
-</ol>
-<p><b>Try it first:</b></p>
-<ul>
-<li>The rule works for any period, so here "rate" is 6 (% per month) and the answer comes out in months.</li>
-<li>Going from $8,000 to $32,000 is how many doublings?</li>
-<li>Multiply doublings by months per doubling.</li>
-</ul>
-<p><b>Why it matters:</b> Steady percentage growth feels slow at first and then arrives suddenly, so a quick doubling estimate tells you how much runway you really have.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ol>
-<li>Doubling time = 72 ÷ 6 = <b>12 months</b>.</li>
-<li>$8,000 → $16,000 → $32,000 is 2 doublings, so 2 × 12 = <b>about 24 months</b>.</li>
-</ol>
-<p>Check: 1.06^24 ≈ 4.05, so the bill is about $8,000 × 4.05 ≈ $32,400, which matches.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
