@@ -23,7 +23,35 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Wed 09 Dec, 14:07</p>
+<p class="when">Updated Sat 12 Dec, 06:14</p>
+<h2>ios</h2>
+<p class="when">Sat 12 Dec, 06:14</p>
+<h3>Saturday: Mobile System Design — Offline Mutation Queue</h3>
+<p><b>Why it matters:</b> Offline writes that replay wrong either double-apply or silently lose data, and both look like "random" bugs that only show up in the field. The queue's semantics (what gets sent, how retries are deduplicated, and how conflicts resolve) decide correctness more than any sync library does.</p>
+<p><b>Scenario:</b> You own a warehouse stock-counting app. Several workers count the same SKU at the same time in dead zones and may stay offline for hours. The backend is a REST service you can change slightly, but there's no budget for CRDTs or a sync engine. Requests time out often after the server has already committed them. Managers need totals that are correct, not just converged.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>Should the client send absolute values ("SKU 42 = 17") or deltas ("SKU 42 += 3")? What happens to each under concurrent offline edits?</li>
+<li>How do you make a retry after an ambiguous timeout safe?</li>
+<li>What would you do and why? Cover queue persistence, ordering, and how the UI shows pending state.</li>
+</ol>
+<p>---</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Use a persisted outbox of delta operations. Each operation carries a client-generated idempotency key (UUID), and the server records applied keys with a TTL. Replay operations in FIFO order per SKU. The UI shows the server-confirmed value plus pending local deltas, marked as unsynced.</p>
+<p><b>Rejected alternatives:</b></p>
+<ul>
+<li><b>Absolute values with last-write-wins:</b> concurrent counters overwrite each other and lose increments.</li>
+<li><b>Version or ETag rejection:</b> correct, but every conflict forces a manual merge that workers can't do on the floor.</li>
+</ul>
+<p><b>Main risk:</b> Deltas are wrong when the intent really was absolute. A full recount means "set to N", not "add". Model that as a separate <code>set</code> operation with a base version, and reject it if the server's version has moved since.</p>
+<p><b>Common mistake:</b> Generating the idempotency key at send time instead of at enqueue time. Each retry then gets a new key and double-applies.</p>
+<pre>struct PendingOp: Codable {
+    let id: UUID          // fixed at enqueue, reused on every retry
+    let sku: String
+    let kind: Kind        // .delta(Int) or .set(Int, baseVersion: Int)
+}</pre>
+<hr>
 <h2>dsa</h2>
 <p class="when">Wed 09 Dec, 14:07</p>
 <h3>Wednesday: Binary search (on the answer)</h3>
@@ -79,18 +107,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>$8,000 → $16,000 → $32,000 is 2 doublings, so 2 × 12 = <b>about 24 months</b>.</li>
 </ol>
 <p>Check: 1.06^24 ≈ 4.05, so the bill is about $8,000 × 4.05 ≈ $32,400, which matches.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Wed 09 Dec, 11:25</p>
-<h3>Wednesday: Conservation laws (E_in = E_out + dE_stored)</h3>
-<p><b>The idea:</b> Nothing vanishes; it moves or gets stored. When a quantity seems to disappear, it went somewhere, so ask "where did it go?" This works for energy, but also for time, money and attention.</p>
-<p><b>Question:</b> You sleep 7 hours, work 9, commute 1.5, eat and do chores for 3, and feel you have "no free time." Out of 24 hours, where did the rest go, and what is the stored remainder?</p>
-<p><b>Application (money):</b> A friend says their salary "just disappears" each month. Treat it as a budget: income in = spending out + savings stored. Sum the categories. The gap is usually small recurring leaks (subscriptions, delivery fees, impulse buys) that no single line item reveals. Find the leak by tracing, not by guessing.</p>
-<p><b>2-minute exercise:</b> Take yesterday. Write the hours in four buckets: sleep, obligations, deliberate use, unaccounted. Then look at the unaccounted bucket and name the top two places it likely went (phone, switching between tasks, waiting).</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>7 + 9 + 1.5 + 3 = 20.5 hours accounted for. 24 − 20.5 = <b>3.5 hours</b> remain. That is the "stored" remainder: free time that exists but is not tracked, usually scattered in fragments of 10-20 minutes that are easy to lose to scrolling or task switching. The feeling of no free time comes from fragmentation, not absence. The fix is to trace where those 3.5 hours went, then reserve one block of them.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
