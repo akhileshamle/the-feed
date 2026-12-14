@@ -23,7 +23,37 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 14 Dec, 11:15</p>
+<p class="when">Updated Mon 14 Dec, 12:03</p>
+<h2>math</h2>
+<p class="when">Mon 14 Dec, 12:03</p>
+<h3>Monday: Expected value</h3>
+<p>Expected value is the average result if you could repeat a choice many times: multiply each outcome's payoff by its probability, then add them up. Use it to compare options whose outcomes are uncertain, by comparing their averages.</p>
+<p><b>Problem</b></p>
+<p>You need to migrate a database table this week. You have two options:</p>
+<ul>
+<li><b>Option A (careful):</b> a staged migration that costs exactly 6 engineer-hours.</li>
+<li><b>Option B (quick script):</b> takes 2 hours. There is a 15% chance it corrupts some rows, which costs 30 extra hours of cleanup. Otherwise there is no extra cost.</li>
+</ul>
+<p>Which option has the lower expected cost in engineer-hours, and by how much?</p>
+<p><b>Try it first</b></p>
+<ul>
+<li>Option A has no uncertainty, so its expected cost is just its cost.</li>
+<li>For Option B, list the outcomes (cleanup needed, no cleanup needed). What is the total cost in each, and how likely is each?</li>
+<li>Check that your probabilities add up to 1 before multiplying.</li>
+</ul>
+<p><b>Why it matters</b></p>
+<p>Most decisions at work, in money and in daily life involve a small chance of a big loss. Expected value lets you price that risk instead of going on gut feeling.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Option A: 6 hours.</li>
+<li>Option B:</li>
+<li>No corruption: 85% × 2 h = 1.7 h</li>
+<li>Corruption: 15% × (2 + 30) h = 15% × 32 h = 4.8 h</li>
+<li>Total: 1.7 + 4.8 = <b>6.5 h</b> (equivalently, 2 + 0.15 × 30 = 2 + 4.5 = 6.5)</li>
+</ul>
+<p>Option A is cheaper by <b>0.5 hours</b> on average, and it also removes the risk of a 32-hour bad week.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Mon 14 Dec, 11:15</p>
 <h3>Monday: Fermi Estimation (N = a × b × c ...)</h3>
@@ -72,30 +102,6 @@ pending[key] = list</pre>
 </ul>
 <p><b>Main risk:</b> Any other live reference silently brings the copies back. Examples are a snapshot handed to an observer or a <code>let</code> captured in a closure. Guard against this with an allocation-count benchmark in CI.</p>
 <p><b>Common mistake:</b> Assuming <code>pending[key]?.append(event)</code> and the copy-out version cost the same. The optional-chained form is in place, but it also silently drops events for missing keys.</p>
-<hr>
-<h2>math</h2>
-<p class="when">Sat 12 Dec, 11:34</p>
-<h3>Saturday: the 37% rule for one-way choices</h3>
-<p>Look at the first 37% of your options without committing, and remember the best one. Then take the first option after that which beats everything you saw. This gives about a 37% chance of landing the single best option, which is the best you can do when you can't go back.</p>
-<p><b>Problem:</b> You are viewing 25 flats, one per day, and each must be accepted or rejected on the day you see it, with no going back. You score each flat out of 100 for value.</p>
-<ol>
-<li>How many flats do you view and reject without committing?</li>
-<li>The best score among those is 71. Flats 10 to 14 then score <b>66, 71, 73, 80, 77</b>. Which flat do you take?</li>
-</ol>
-<p><b>Try it first:</b></p>
-<ul>
-<li>Multiply 25 by 0.37 and round to a whole number of flats.</li>
-<li>During the observation phase you only record scores and never accept.</li>
-<li>After it, you take the first flat that is strictly better than the benchmark. A tie doesn't count.</li>
-</ul>
-<p><b>Why it matters:</b> Hiring, apartment hunting, and picking a vendor or a collaborator all share this shape, where options arrive one at a time and rejected ones are gone. The rule tells you when to stop gathering information and start deciding.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ol>
-<li>25 × 0.37 = 9.25, so skip the first <b>9</b> flats.</li>
-<li>The benchmark is 71. Flat 10 scores 66, which is below 71, so reject it. Flat 11 scores 71, which ties and isn't better, so reject it. Flat 12 scores 73, which is above 71, so <b>take flat 12</b>.</li>
-</ol>
-<p>You take flat 12 even though flat 13 scores 80. The rule can miss the best option, and it still gives about a 37% chance of getting it, versus 1 in 25 (4%) for a random pick.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
