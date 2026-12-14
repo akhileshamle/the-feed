@@ -23,7 +23,32 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 14 Dec, 12:03</p>
+<p class="when">Updated Mon 14 Dec, 15:10</p>
+<h2>dsa</h2>
+<p class="when">Mon 14 Dec, 15:10</p>
+<h3>Monday: Arrays and Hashing</h3>
+<p><b>When to reach for it:</b> When you need fast lookups of "have I seen this?" or range sums, and a nested loop over pairs or subarrays is the obvious but slow approach.</p>
+<p><b>Problem: Subarray Sums Divisible by K.</b> Given an integer array <code>nums</code> and an integer <code>k</code>, count the contiguous subarrays whose sum is divisible by <code>k</code>.</p>
+<p>Example: <code>nums = [4, 5, 0, -2, -3, 1]</code>, <code>k = 5</code> → <code>7</code>.</p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force, and what does it cost?</li>
+<li>What is the key observation connecting prefix sums to divisibility?</li>
+<li>What time and space should you aim for?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> The brute force checks every subarray (i, j) and sums it, which is O(n²) with a running sum (O(n³) without). Let <code>P[i]</code> be the prefix sum up to i. The subarray (i, j] has sum <code>P[j] - P[i]</code>, which is divisible by <code>k</code> exactly when <code>P[j] % k == P[i] % k</code>. So track how many earlier prefixes had each remainder, and for each new prefix add that count to the answer. Normalise negative remainders into <code>[0, k)</code>, and seed the map with remainder 0 seen once (the empty prefix).</p>
+<pre>count = {0: 1}
+prefix = 0
+result = 0
+for x in nums:
+    prefix = (prefix + x) % k      # make non-negative: ((..) % k + k) % k
+    result += count.get(prefix, 0)
+    count[prefix] = count.get(prefix, 0) + 1
+return result</pre>
+<p><b>Complexity:</b> Time O(n), space O(min(n, k)) for the remainder map.</p>
+<hr>
 <h2>math</h2>
 <p class="when">Mon 14 Dec, 12:03</p>
 <h3>Monday: Expected value</h3>
@@ -76,32 +101,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>N ≈ 300,000 × 1.5 ≈ 450,000</li>
 </ul>
 <p>So roughly <b>10^5 to 10^6 cups per day</b>, with about 5 × 10^5 as a central guess. Check: that is about 1 cup per 2 people, which is plausible.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Mon 14 Dec, 07:31</p>
-<h3>Monday: Swift internals — copy-on-write in nested collections</h3>
-<p><b>Why this matters:</b> COW looks free until a second reference appears, and then every mutation silently becomes an O(n) copy. In hot paths this turns linear work into quadratic work that shows up only under production load.</p>
-<p><b>Scenario:</b> An analytics buffer stores <code>var pending: [String: [Event]]</code> on a final class, and ingests about 20k events per second across roughly 50 keys. Profiling shows <code>Array</code> allocations dominating. The current code is:</p>
-<pre>var list = pending[key] ?? []
-list.append(event)
-pending[key] = list</pre>
-<p><code>pending</code> also has a <code>didSet { if oldValue.count != pending.count { notify() } }</code>. The constraint is that the public storage type can't change, because other modules read it.</p>
-<p><b>Recall first:</b></p>
-<ol>
-<li>Why does the current code copy the inner array on every append?</li>
-<li>What does the <code>didSet</code> referencing <code>oldValue</code> do to in-place mutation?</li>
-<li>What would you do and why?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Mutate through the dictionary's <code>modify</code> accessor with <code>pending[key, default: []].append(event)</code>. This yields the stored array in place, so it stays uniquely referenced and the append is amortised O(1). Then remove <code>oldValue</code> from the observer. Track the key count separately, or move the notification to the call site. Since SE-0268, a <code>didSet</code> that doesn't read <code>oldValue</code> allows in-place modification. One that does read it forces a full copy of the outer dictionary on every write.</p>
-<p><b>Rejected alternatives:</b></p>
-<ul>
-<li>A <code>final class Box { var events: [Event] }</code> wrapper avoids copies but breaks value semantics, complicates <code>Sendable</code>, and changes the public type.</li>
-<li><code>removeValue(forKey:)</code> followed by append and reinsert works, but it hashes twice and is easy to regress.</li>
-</ul>
-<p><b>Main risk:</b> Any other live reference silently brings the copies back. Examples are a snapshot handed to an observer or a <code>let</code> captured in a closure. Guard against this with an allocation-count benchmark in CI.</p>
-<p><b>Common mistake:</b> Assuming <code>pending[key]?.append(event)</code> and the copy-out version cost the same. The optional-chained form is in place, but it also silently drops events for missing keys.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
