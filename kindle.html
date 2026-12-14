@@ -23,7 +23,30 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 14 Dec, 07:31</p>
+<p class="when">Updated Mon 14 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Mon 14 Dec, 11:15</p>
+<h3>Monday: Fermi Estimation (N = a × b × c ...)</h3>
+<p><b>The idea:</b> Break a big, unknowable number into a chain of small guesses you can actually make. Multiply them, and errors in individual guesses tend to partly cancel out. You are aiming for the right order of magnitude (10, 100, 1,000?), not the exact figure.</p>
+<p><b>Question:</b> How many cups of coffee are sold per day in a city of 1 million people?</p>
+<p><b>Real-life application (money):</b> Before paying for a subscription or tool, estimate its yearly cost per use. Example: a $15/month app you open about 6 times a month costs 15 × 12 ÷ (6 × 12) = $2.50 per use. Ask if that beats the alternative.</p>
+<p><b>2-minute exercise:</b> Estimate how many hours you spend on your phone per year.</p>
+<ol>
+<li>Daily hours (a guess, e.g. 3)</li>
+<li>× 365 days</li>
+<li>Convert to full days (÷ 24)</li>
+<li>Write a low and a high bound, not one number.</li>
+</ol>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Share of people who drink coffee out: about 30% → 300,000</li>
+<li>Cups per drinker per day: about 1.5</li>
+<li>N ≈ 300,000 × 1.5 ≈ 450,000</li>
+</ul>
+<p>So roughly <b>10^5 to 10^6 cups per day</b>, with about 5 × 10^5 as a central guess. Check: that is about 1 cup per 2 people, which is plausible.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Mon 14 Dec, 07:31</p>
 <h3>Monday: Swift internals — copy-on-write in nested collections</h3>
@@ -73,18 +96,6 @@ pending[key] = list</pre>
 <li>The benchmark is 71. Flat 10 scores 66, which is below 71, so reject it. Flat 11 scores 71, which ties and isn't better, so reject it. Flat 12 scores 73, which is above 71, so <b>take flat 12</b>.</li>
 </ol>
 <p>You take flat 12 even though flat 13 scores 80. The rule can miss the best option, and it still gives about a 37% chance of getting it, versus 1 in 25 (4%) for a random pick.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Sat 12 Dec, 11:24</p>
-<h3>Saturday: Entropy and Stability (dS ≥ 0; d²U/dx² &gt; 0)</h3>
-<p><b>The idea:</b> Left alone, order decays: files clutter, code rots, habits slip, and fixing that costs energy. A system is stable when a small push makes it roll back to where it was (the bottom of a bowl, d²U/dx² &gt; 0); it is fragile when a small push sends it away (the top of a hill). Good design spends maintenance effort and builds bowls, not hills.</p>
-<p><b>Question:</b> Pick one routine you depend on (a morning schedule, a deploy process, a budget). If one thing goes wrong for a day, does it return to normal by itself (bowl) or does it collapse (hill)? What maintenance is it quietly consuming?</p>
-<p><b>Application (software engineering):</b> A codebase with no refactoring time accumulates entropy: dependencies age, docs drift, tests flake. A stable team has a bowl: CI catches breakage, so one bad commit gets corrected quickly. A fragile team relies on one person's memory of how to deploy. Budget a fixed slice of each sprint (say 15%) for maintenance, or entropy will take it unscheduled during an outage.</p>
-<p><b>2-minute exercise:</b> Write down one routine. Then list (1) the single point of failure that would tip it over, and (2) one 5-minute maintenance action that would turn it into a bowl. Schedule that action now.</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>Example: a weekly budget review. If I skip one week, nothing resets it, so errors pile up (a hill). The hidden maintenance is the review itself, about 20 minutes. Fix: an automatic transfer to savings plus a recurring calendar reminder. A missed week then self-corrects the next time (a bowl). Entropy is not avoided, only paid for in small, scheduled amounts.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
