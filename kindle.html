@@ -23,7 +23,19 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 14 Dec, 15:10</p>
+<p class="when">Updated Tue 15 Dec, 11:25</p>
+<h2>physics</h2>
+<p class="when">Tue 15 Dec, 11:25</p>
+<h3>Tuesday: Dimensional Analysis, [LHS] = [RHS]</h3>
+<p><b>The idea:</b> Every quantity carries units, and both sides of any equation or claim must carry the same ones. If they don't, the claim is wrong, however confident it sounds. Checking units takes seconds and catches errors that look fine at a glance.</p>
+<p><b>Question:</b> A startup says, "We have 5,000 users and a growth rate of 20% — so we'll add 1,000 users per month." What is wrong with the units, and what is the correct statement?</p>
+<p><b>Real-life application (money):</b> A fund advertises "8% returns" next to a fee of "1.5%." Ask: per what? Per year, per quarter, on what base? Returns are %/year on invested capital. Fees are %/year on assets. Only when the units match can you subtract them (8% − 1.5% = 6.5%/year). A "$10,000 gain" and a "10% gain" cannot be compared until you state the base.</p>
+<p><b>2-minute exercise:</b> Pick one number you saw today (a price, a deadline, a speed, a salary). Write its units in full, such as "$ per month per seat." Then convert it into a different unit, for example per day or per hour. Notice whether it still sounds reasonable.</p>
+<p>Log it: date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>"20%" has no time unit as written. If it is 20% per month, then 5,000 users × 0.20/month = 1,000 users/month, and the statement works, but only for the first month. Units show the real issue: a percentage rate is [1/time], and the user count is [users], so the product is [users/time]. Next month the base is 6,000 and growth is 1,200 users, so "1,000 per month" holds only if growth is flat rather than a percentage. Correct statement: "20% per month compounding" or "1,000 users per month linear," never both.</p>
+<hr>
 <h2>dsa</h2>
 <p class="when">Mon 14 Dec, 15:10</p>
 <h3>Monday: Arrays and Hashing</h3>
@@ -78,29 +90,6 @@ return result</pre>
 <li>Total: 1.7 + 4.8 = <b>6.5 h</b> (equivalently, 2 + 0.15 × 30 = 2 + 4.5 = 6.5)</li>
 </ul>
 <p>Option A is cheaper by <b>0.5 hours</b> on average, and it also removes the risk of a 32-hour bad week.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Mon 14 Dec, 11:15</p>
-<h3>Monday: Fermi Estimation (N = a × b × c ...)</h3>
-<p><b>The idea:</b> Break a big, unknowable number into a chain of small guesses you can actually make. Multiply them, and errors in individual guesses tend to partly cancel out. You are aiming for the right order of magnitude (10, 100, 1,000?), not the exact figure.</p>
-<p><b>Question:</b> How many cups of coffee are sold per day in a city of 1 million people?</p>
-<p><b>Real-life application (money):</b> Before paying for a subscription or tool, estimate its yearly cost per use. Example: a $15/month app you open about 6 times a month costs 15 × 12 ÷ (6 × 12) = $2.50 per use. Ask if that beats the alternative.</p>
-<p><b>2-minute exercise:</b> Estimate how many hours you spend on your phone per year.</p>
-<ol>
-<li>Daily hours (a guess, e.g. 3)</li>
-<li>× 365 days</li>
-<li>Convert to full days (÷ 24)</li>
-<li>Write a low and a high bound, not one number.</li>
-</ol>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>Share of people who drink coffee out: about 30% → 300,000</li>
-<li>Cups per drinker per day: about 1.5</li>
-<li>N ≈ 300,000 × 1.5 ≈ 450,000</li>
-</ul>
-<p>So roughly <b>10^5 to 10^6 cups per day</b>, with about 5 × 10^5 as a central guess. Check: that is about 1 cup per 2 people, which is plausible.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
