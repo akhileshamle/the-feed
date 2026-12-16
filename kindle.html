@@ -23,7 +23,40 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Wed 16 Dec, 12:05</p>
+<p class="when">Updated Wed 16 Dec, 14:18</p>
+<h2>dsa</h2>
+<p class="when">Wed 16 Dec, 14:18</p>
+<h3>Wednesday: Binary search (including binary search on the answer)</h3>
+<p><b>When to reach for it:</b> When you can test a candidate value quickly and the outcomes flip from "fails" to "works" at exactly one threshold (monotonic), even if no sorted array is given.</p>
+<p><b>Problem: Split array into k parts, minimize the largest sum</b></p>
+<p>Given an array of positive integers <code>nums</code> and an integer <code>k</code>, split <code>nums</code> into <code>k</code> contiguous non-empty subarrays so that the largest subarray sum is as small as possible. Return that sum.</p>
+<p>Example: <code>nums = [7, 2, 5, 10, 8]</code>, <code>k = 2</code> → <code>18</code> (split as <code>[7, 2, 5]</code> and <code>[10, 8]</code>).</p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force, and why is it slow?</li>
+<li>What is the key observation that lets you binary search, and over what range?</li>
+<li>What time and space should you aim for?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> Brute force tries every way to place <code>k-1</code> cut points, which is exponential-ish (about C(n, k-1) splits). The key observation is that for a candidate limit <code>cap</code>, a greedy check tells you whether <code>k</code> or fewer parts suffice: fill each part until adding the next element would exceed <code>cap</code>, then start a new part. If <code>cap</code> works, any larger cap also works, so feasibility is monotonic. Binary search <code>cap</code> between <code>max(nums)</code> (the smallest value that can hold the biggest element) and <code>sum(nums)</code> (one part), and return the smallest feasible value.</p>
+<pre>def split_array(nums, k):
+    lo, hi = max(nums), sum(nums)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        parts, cur = 1, 0
+        for x in nums:
+            if cur + x &gt; mid:
+                parts += 1
+                cur = 0
+            cur += x
+        if parts &lt;= k:
+            hi = mid        # feasible, try smaller
+        else:
+            lo = mid + 1    # too small
+    return lo</pre>
+<p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Wed 16 Dec, 12:05</p>
 <h3>Wednesday: Conservation Laws (E_in = E_out + dE_stored)</h3>
@@ -63,34 +96,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </ul>
 <p><b>Main risk:</b> A one-second cadence for rows older than an hour is wasted work. Switch to a custom <code>TimelineSchedule</code> that backs off as items age (every second, then every minute, then every hour).</p>
 <p><b>Common mistake:</b> Reading the timeline date in the row's parent, or above the <code>ForEach</code>. That turns a leaf update back into a list-wide invalidation. A related one is using <code>id: \.self</code> or indices, which destroys row identity, so state and animations reset.</p>
-<hr>
-<h2>dsa</h2>
-<p class="when">Tue 15 Dec, 14:15</p>
-<h3>Tuesday: Two pointers and sliding window</h3>
-<p><b>When to reach for it:</b> When you need a contiguous subarray or a pair in a sorted or linear sequence, and a brute-force scan over all ranges can be replaced by moving boundaries monotonically.</p>
-<p><b>Problem: Longest substring with at most two distinct characters.</b> Given a string <code>s</code>, return the length of the longest substring containing at most 2 distinct characters.</p>
-<p>Example: <code>s = "eceba"</code> → <code>3</code> (substring <code>"ece"</code>).</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force, and what does it cost?</li>
-<li>What is the key observation that lets a window move only forward?</li>
-<li>What time and space should you target?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force checks every substring and counts its distinct characters, giving O(n²) or O(n³). The key observation is that if a window is invalid (more than 2 distinct characters), shrinking it from the left is the only way to fix it, and the left edge never needs to move backward. Keep a map of character counts for the current window. Expand the right pointer each step. While the map has more than 2 keys, decrement the count of <code>s[left]</code>, delete it at zero, and advance <code>left</code>. Track the maximum window size.</p>
-<pre>count = {}
-left = 0
-best = 0
-for right in 0..n-1:
-    count[s[right]] += 1
-    while len(count) &gt; 2:
-        count[s[left]] -= 1
-        if count[s[left]] == 0: delete count[s[left]]
-        left += 1
-    best = max(best, right - left + 1)
-return best</pre>
-<p><b>Complexity:</b> Time O(n), since each pointer moves at most n times. Space O(1), since the map holds at most 3 keys.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
