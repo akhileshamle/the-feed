@@ -24,6 +24,30 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <body>
 <h1>The Feed</h1>
 <p class="when">Updated Wed 16 Dec, 14:18</p>
+<h2>math</h2>
+<p class="when">Wed 16 Dec, 14:18</p>
+<h3>Wednesday: Rule of 72</h3>
+<p>Dividing 72 by a yearly growth rate (in %) gives roughly how many years it takes to double. It works for any steady percentage per period, so use months if the rate is monthly.</p>
+<p><b>Problem:</b> A startup's cloud bill is $12,000 a month and grows 6% every month, compounding. Nobody is trimming it.</p>
+<ol>
+<li>About how many months until the bill doubles?</li>
+<li>Roughly what will the monthly bill be after 24 months?</li>
+</ol>
+<p><b>Try it first:</b></p>
+<ul>
+<li>Plug 6 into 72 / rate. The period is months, not years.</li>
+<li>Count how many doublings fit into 24 months.</li>
+<li>Each doubling multiplies the bill by 2.</li>
+</ul>
+<p><b>Why it matters:</b> Steady-looking growth of "only 6%" quietly quadruples a cost in two years, and the rule lets you see that without a calculator.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ol>
+<li>Doubling time = 72 / 6 = <b>12 months</b>.</li>
+<li>24 months = 24 / 12 = 2 doublings, so $12,000 × 2 × 2 = <b>about $48,000 a month</b>.</li>
+</ol>
+<p>Check: 1.06^24 ≈ 4.05, and $12,000 × 4.05 ≈ $48,600. The rule is within about 1.5% of the exact figure.</p>
+<hr>
 <h2>dsa</h2>
 <p class="when">Wed 16 Dec, 14:18</p>
 <h3>Wednesday: Binary search (including binary search on the answer)</h3>
@@ -68,34 +92,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <hr class="ans">
 <h3>Answer</h3>
 <p>Allocated: 56 + 45 + 5 + 15 = 121 hours. Remaining: 168 - 121 = 47 hours. You spent 10 on the project, so 37 hours are unaccounted for (screens, drifting, errands, low-energy time). The true E_in for the project is whatever you can reclaim from those 37 hours. Even recovering 3 to 5 of them would raise project time by 30 to 50 percent, with no extra effort needed from sleep or work.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Wed 16 Dec, 06:58</p>
-<h3>Wednesday: SwiftUI and UI Performance</h3>
-<p><b>Why this matters:</b> Invalidation that seems cheap in a single row multiplies across a lazy list, and on older devices it shows up as scroll hitches long before it shows up in a profiler summary. Time-driven UI is a common source of this, because a dependency that changes every second gets read in places it should never reach.</p>
-<p><b>Scenario:</b> You own a feed of up to 500 posts in a <code>LazyVStack</code>, backed by an <code>@Observable</code> store. Product wants relative timestamps ("12s ago", "3m ago") that tick live. The current build adds <code>var now: Date</code> to the store and updates it every second with a <code>Timer</code>. On an iPhone 11 you now see a hitch every second while scrolling. Constraints: the visible rows must stay accurate to the second, design requires the compact "3m ago" format, and you cannot add a timer per row.</p>
-<p><b>Recall first:</b></p>
-<ol>
-<li>Which views re-evaluate <code>body</code> each second in the current design, and why does <code>@Observable</code> not save you?</li>
-<li>What system mechanisms let text update over time without invalidating your view graph?</li>
-<li>What would you do and why?</li>
-</ol>
-<p>---</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Remove <code>now</code> from the store. Scope time to the leaf by wrapping only the timestamp <code>Text</code> in a <code>TimelineView</code>, so the per-tick work is one small subtree per <i>visible</i> row. Lazy containers don't build offscreen rows, so the cost scales with what's on screen.</p>
-<pre>TimelineView(.periodic(from: .now, by: 1)) { ctx in
-    Text(post.date.compactAgo(relativeTo: ctx.date))
-        .monospacedDigit()
-}</pre>
-<p><b>Rejected alternatives:</b></p>
-<ul>
-<li><b>Global <code>now</code> in the store.</b> Every row that reads <code>now</code> invalidates each tick, which means a full row <code>body</code> re-evaluation, not just the label.</li>
-<li><b>Per-row <code>Timer</code>.</b> It adds lifecycle bugs and scales with the number of rows rather than with visibility.</li>
-<li><b><code>Text(date, style: .relative)</code>.</b> This is the cheapest option, because the system renders it with no <code>body</code> re-evaluation. It fails the constraint, though: you can't get the "3m ago" format.</li>
-</ul>
-<p><b>Main risk:</b> A one-second cadence for rows older than an hour is wasted work. Switch to a custom <code>TimelineSchedule</code> that backs off as items age (every second, then every minute, then every hour).</p>
-<p><b>Common mistake:</b> Reading the timeline date in the row's parent, or above the <code>ForEach</code>. That turns a leaf update back into a list-wide invalidation. A related one is using <code>id: \.self</code> or indices, which destroys row identity, so state and animations reset.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
