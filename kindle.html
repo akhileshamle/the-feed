@@ -24,6 +24,23 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <body>
 <h1>The Feed</h1>
 <p class="when">Updated Fri 18 Dec, 01:34</p>
+<h2>physics</h2>
+<p class="when">Fri 18 Dec, 01:34</p>
+<h3>Thursday: F = ma (force vs. inertia in any change)</h3>
+<p><b>The idea:</b> Anything that changes, like a habit, a codebase, or a company, needs a push (force) and resists that push in proportion to its mass (inertia). The same force moves a light thing fast and a heavy thing slowly. When change feels stuck, ask which is the problem: too little force or too much inertia.</p>
+<p><b>Question for today:</b> A 5-person team ships a feature in 2 weeks with a given push from the manager. The company grows to 50 people with the same push and a similar workload per person. Treating headcount as mass, roughly how long would the same change take, and what are two ways to speed it up?</p>
+<p><b>Real-life application (software engineering):</b> Migrating a small codebase to a new framework takes a weekend. Migrating a large monolith with many dependents, tests, and owners takes quarters. The mandate hasn't weakened, but the inertia (dependencies, coordination, legacy behavior) has grown. Teams respond by adding force (a deadline, executive sponsorship) or reducing mass (splitting the monolith, migrating one module at a time).</p>
+<p><b>2-minute exercise:</b> Pick one change you're stalling on. Write two lines:</p>
+<ul>
+<li>Force: what is actually pushing it (deadline, motivation, someone waiting)?</li>
+<li>Inertia: what makes it heavy (unclear steps, dependencies, old habits)?</li>
+</ul>
+<p>Then choose one way to cut the inertia by about half, such as a smaller first step or removing one dependency.</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>With a = F/m, 10x the mass at the same force gives about 1/10 the acceleration, so roughly 20 weeks (about 5 months) as a first estimate. Real teams differ, since coordination cost can make it worse. To speed it up: (1) add force, such as clear priority and dedicated focus; (2) cut mass, by splitting into small independent teams or modules so each moves like a 5-person team.</p>
+<hr>
 <h2>dsa</h2>
 <p class="when">Fri 18 Dec, 01:34</p>
 <h3>Thursday: Stack and monotonic stack</h3>
@@ -71,39 +88,6 @@ for p in prices:
 <li>24 months = 24 / 12 = 2 doublings, so $12,000 × 2 × 2 = <b>about $48,000 a month</b>.</li>
 </ol>
 <p>Check: 1.06^24 ≈ 4.05, and $12,000 × 4.05 ≈ $48,600. The rule is within about 1.5% of the exact figure.</p>
-<hr>
-<h2>dsa</h2>
-<p class="when">Wed 16 Dec, 14:18</p>
-<h3>Wednesday: Binary search (including binary search on the answer)</h3>
-<p><b>When to reach for it:</b> When you can test a candidate value quickly and the outcomes flip from "fails" to "works" at exactly one threshold (monotonic), even if no sorted array is given.</p>
-<p><b>Problem: Split array into k parts, minimize the largest sum</b></p>
-<p>Given an array of positive integers <code>nums</code> and an integer <code>k</code>, split <code>nums</code> into <code>k</code> contiguous non-empty subarrays so that the largest subarray sum is as small as possible. Return that sum.</p>
-<p>Example: <code>nums = [7, 2, 5, 10, 8]</code>, <code>k = 2</code> → <code>18</code> (split as <code>[7, 2, 5]</code> and <code>[10, 8]</code>).</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force, and why is it slow?</li>
-<li>What is the key observation that lets you binary search, and over what range?</li>
-<li>What time and space should you aim for?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force tries every way to place <code>k-1</code> cut points, which is exponential-ish (about C(n, k-1) splits). The key observation is that for a candidate limit <code>cap</code>, a greedy check tells you whether <code>k</code> or fewer parts suffice: fill each part until adding the next element would exceed <code>cap</code>, then start a new part. If <code>cap</code> works, any larger cap also works, so feasibility is monotonic. Binary search <code>cap</code> between <code>max(nums)</code> (the smallest value that can hold the biggest element) and <code>sum(nums)</code> (one part), and return the smallest feasible value.</p>
-<pre>def split_array(nums, k):
-    lo, hi = max(nums), sum(nums)
-    while lo &lt; hi:
-        mid = (lo + hi) // 2
-        parts, cur = 1, 0
-        for x in nums:
-            if cur + x &gt; mid:
-                parts += 1
-                cur = 0
-            cur += x
-        if parts &lt;= k:
-            hi = mid        # feasible, try smaller
-        else:
-            lo = mid + 1    # too small
-    return lo</pre>
-<p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
