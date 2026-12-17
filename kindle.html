@@ -24,6 +24,35 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <body>
 <h1>The Feed</h1>
 <p class="when">Updated Fri 18 Dec, 01:34</p>
+<h2>ios</h2>
+<p class="when">Fri 18 Dec, 01:34</p>
+<h3>Thursday: Architecture and testing</h3>
+<p><b>Why it matters:</b> In a large modular app, dependency shape decides incremental build time, test isolation, and how many teams are blocked by one change. A bad boundary turns a one-line edit into a 15-minute CI rebuild across dozens of targets.</p>
+<p><b>Scenario:</b> Your app has 40 SPM feature modules, all depending on <code>Core</code>, which holds networking, analytics, feature flags, and shared models. Any edit to <code>Core</code> rebuilds and retests everything, and PR CI has gone from 6 to 22 minutes. You have one quarter, no big-bang rewrite, and feature teams must keep shipping.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>What actually causes the rebuild cascade: the dependency edge itself, or interface changes?</li>
+<li>What would you do, and why?</li>
+<li>How do you keep feature tests fast and hermetic after the change?</li>
+</ol>
+<p>---</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Split <code>Core</code> into small, stable <i>interface</i> modules (<code>AnalyticsAPI</code>, <code>NetworkingAPI</code>, <code>FlagsAPI</code>) that hold only protocols and value types. Put the implementations in separate modules that only the app target (the composition root) imports. Features depend on interfaces only and get concrete types through injection. Migrate one capability at a time, starting with the one that churns most.</p>
+<pre>// AnalyticsAPI (rarely changes)
+public protocol AnalyticsTracking: Sendable {
+    func track(_ event: AnalyticsEvent)
+}
+// Feature tests use a spy and never link the real SDK.</pre>
+<p><b>Rejected alternatives:</b></p>
+<ul>
+<li><b>Protocols inside <code>Core</code>:</b> the edge stays, so any <code>Core</code> edit still invalidates every dependent.</li>
+<li><b><code>internal import</code> / <code>@_implementationOnly</code> alone:</b> this hides transitive symbols but does not stop recompiles when <code>Core</code>'s public surface changes.</li>
+<li><b>Dynamic frameworks:</b> these help link time, not compile invalidation, and they cost launch time.</li>
+</ul>
+<p><b>Main risk:</b> The number of modules grows quickly, along with wiring boilerplate in the composition root. Without ownership and lint rules that block feature-to-implementation imports, the graph decays back into a hub.</p>
+<p><b>Common mistake:</b> Putting fast-changing shared models or DTOs into the interface modules. The modules stop being stable, and the cascade comes back under a new name.</p>
+<hr>
 <h2>physics</h2>
 <p class="when">Fri 18 Dec, 01:34</p>
 <h3>Thursday: F = ma (force vs. inertia in any change)</h3>
@@ -64,30 +93,6 @@ for p in prices:
     stack.append((p, span))
     output(span)</pre>
 <p><b>Complexity:</b> Time O(n), since each element is pushed once and popped at most once. Space O(n) for the stack.</p>
-<hr>
-<h2>math</h2>
-<p class="when">Wed 16 Dec, 14:18</p>
-<h3>Wednesday: Rule of 72</h3>
-<p>Dividing 72 by a yearly growth rate (in %) gives roughly how many years it takes to double. It works for any steady percentage per period, so use months if the rate is monthly.</p>
-<p><b>Problem:</b> A startup's cloud bill is $12,000 a month and grows 6% every month, compounding. Nobody is trimming it.</p>
-<ol>
-<li>About how many months until the bill doubles?</li>
-<li>Roughly what will the monthly bill be after 24 months?</li>
-</ol>
-<p><b>Try it first:</b></p>
-<ul>
-<li>Plug 6 into 72 / rate. The period is months, not years.</li>
-<li>Count how many doublings fit into 24 months.</li>
-<li>Each doubling multiplies the bill by 2.</li>
-</ul>
-<p><b>Why it matters:</b> Steady-looking growth of "only 6%" quietly quadruples a cost in two years, and the rule lets you see that without a calculator.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ol>
-<li>Doubling time = 72 / 6 = <b>12 months</b>.</li>
-<li>24 months = 24 / 12 = 2 doublings, so $12,000 × 2 × 2 = <b>about $48,000 a month</b>.</li>
-</ol>
-<p>Check: 1.06^24 ≈ 4.05, and $12,000 × 4.05 ≈ $48,600. The rule is within about 1.5% of the exact figure.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
