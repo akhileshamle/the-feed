@@ -23,7 +23,31 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Wed 16 Dec, 14:18</p>
+<p class="when">Updated Fri 18 Dec, 01:34</p>
+<h2>dsa</h2>
+<p class="when">Fri 18 Dec, 01:34</p>
+<h3>Thursday: Stack and monotonic stack</h3>
+<p><b>When to reach for it:</b> Use it when each element needs its nearest greater or smaller neighbor, or when you must match or unwind nested structure.</p>
+<p><b>Problem: Stock Span.</b> Given daily prices, for each day find the number of consecutive days ending today (including today) whose price is less than or equal to today's price.</p>
+<p>Example: <code>prices = [100, 80, 60, 70, 60, 75, 85]</code> gives <code>[1, 1, 1, 2, 1, 4, 6]</code>.</p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force, and what does it cost?</li>
+<li>What is the key observation that lets you avoid rescanning?</li>
+<li>What time and space should you target?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> Brute force walks left from each day until it finds a higher price, which is O(n²) in the worst case. The key observation is that a day with price ≤ today's can never be the "previous greater" for any later day once today is present, so it can be discarded. Keep a stack of (price, span) pairs with strictly decreasing prices. For each new price, pop everything ≤ it and add up their spans, then push the new pair.</p>
+<pre>stack = []  # (price, span)
+for p in prices:
+    span = 1
+    while stack and stack[-1][0] &lt;= p:
+        span += stack.pop()[1]
+    stack.append((p, span))
+    output(span)</pre>
+<p><b>Complexity:</b> Time O(n), since each element is pushed once and popped at most once. Space O(n) for the stack.</p>
+<hr>
 <h2>math</h2>
 <p class="when">Wed 16 Dec, 14:18</p>
 <h3>Wednesday: Rule of 72</h3>
@@ -80,18 +104,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
             lo = mid + 1    # too small
     return lo</pre>
 <p><b>Complexity:</b> Time O(n · log(sum − max)), space O(1).</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Wed 16 Dec, 12:05</p>
-<h3>Wednesday: Conservation Laws (E_in = E_out + dE_stored)</h3>
-<p><b>The idea:</b> Nothing vanishes; it moves somewhere else. If inputs don't match outputs, the difference is sitting in storage or leaking out unseen. Asking "where did it go?" turns vague confusion into a bookkeeping problem.</p>
-<p><b>Question for today:</b> You work 10 focused hours a week on a side project, yet it feels like nothing moves. Your week has 168 hours: sleep 56, job 45, commuting 5, meals and chores 15. Where did the rest go, and what is the real "E_in" available for the project?</p>
-<p><b>Real-life application (money):</b> A person earns 5,000 a month and spends what they remember: rent 1,500, food 600, transport 200. Their account only grows by 300. Income in = 5,000. Remembered outflow = 2,300. Stored = 300. The missing 2,400 is untracked leakage (subscriptions, small purchases, irregular bills). Conservation says it must exist, so you go find it instead of blaming willpower.</p>
-<p><b>2-minute exercise:</b> Pick one resource: today's hours, this month's cash, or your phone battery. Write E_in, list the three biggest outflows, and compute the gap: E_in - E_out - dE_stored. Whatever is left is unexplained leakage. Circle it.</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>Allocated: 56 + 45 + 5 + 15 = 121 hours. Remaining: 168 - 121 = 47 hours. You spent 10 on the project, so 37 hours are unaccounted for (screens, drifting, errands, low-energy time). The true E_in for the project is whatever you can reclaim from those 37 hours. Even recovering 3 to 5 of them would raise project time by 30 to 50 percent, with no extra effort needed from sleep or work.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
