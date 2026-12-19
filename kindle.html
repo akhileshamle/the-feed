@@ -23,7 +23,43 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Fri 18 Dec, 11:25</p>
+<p class="when">Updated Sat 19 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Sat 19 Dec, 06:05</p>
+<h3>Saturday: Mobile system design, offline mutation outbox</h3>
+<p><b>Why this matters:</b> Field and logistics apps rarely lose writes to server bugs. They lose them to app termination, flaky radios, and retries that apply twice. A durable, idempotent outbox decides whether you ship "eventually consistent" or silent data loss and duplicate invoices.</p>
+<p><b>Scenario:</b> Technicians close jobs offline. They edit line items, capture 30–200 photos, collect a signature, then tap "Complete." The backend rejects "Complete" unless every photo is attached. The OS often kills the app mid-upload in basements with no signal. You can't add a sync protocol to the backend this quarter, but you can require a request header.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>Where does the mutation queue live, and what survives process death?</li>
+<li>How do you stop a retried upload or "Complete" from applying twice?</li>
+<li>What would you do and why, given that "Complete" depends on all photos?</li>
+</ol>
+<p>---</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Use a persisted outbox in SQLite/GRDB with these parts:</p>
+<ul>
+<li>Each mutation gets a client UUID, fixed at enqueue, sent as <code>Idempotency-Key</code>.</li>
+<li>Explicit dependencies: "Complete" waits on the photo and signature rows.</li>
+<li>Photos upload as background <code>URLSession</code> file uploads, with the outbox ID in <code>taskDescription</code>.</li>
+<li>On relaunch or <code>handleEventsForBackgroundURLSession</code>, check <code>getAllTasks()</code> against the outbox before scheduling new work, so no row runs twice.</li>
+</ul>
+<pre>struct Mutation: Codable {
+    let id: UUID          // idempotency key, set once
+    let kind: Kind
+    let dependsOn: [UUID]
+    var attempts: Int
+}</pre>
+<p><b>Rejected:</b></p>
+<ul>
+<li>An in-memory queue dies with the process.</li>
+<li>One giant multipart "complete job" request restarts from zero on every failure and gives no partial progress.</li>
+<li>CRDT or delta sync needs backend changes you can't make this quarter.</li>
+</ul>
+<p><b>Main risk:</b> The server must keep idempotency keys longer than your longest realistic offline period. If it doesn't, a week-old replay creates duplicates. Agree on that retention window explicitly.</p>
+<p><b>Common mistake:</b> Generating the idempotency key at send time instead of enqueue time. Every retry then looks like a new request, which defeats the scheme.</p>
+<hr>
 <h2>math</h2>
 <p class="when">Fri 18 Dec, 11:25</p>
 <h3>Friday: Fermi estimation</h3>
@@ -79,23 +115,6 @@ public protocol AnalyticsTracking: Sendable {
 </ul>
 <p><b>Main risk:</b> The number of modules grows quickly, along with wiring boilerplate in the composition root. Without ownership and lint rules that block feature-to-implementation imports, the graph decays back into a hub.</p>
 <p><b>Common mistake:</b> Putting fast-changing shared models or DTOs into the interface modules. The modules stop being stable, and the cascade comes back under a new name.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Fri 18 Dec, 01:34</p>
-<h3>Thursday: F = ma (force vs. inertia in any change)</h3>
-<p><b>The idea:</b> Anything that changes, like a habit, a codebase, or a company, needs a push (force) and resists that push in proportion to its mass (inertia). The same force moves a light thing fast and a heavy thing slowly. When change feels stuck, ask which is the problem: too little force or too much inertia.</p>
-<p><b>Question for today:</b> A 5-person team ships a feature in 2 weeks with a given push from the manager. The company grows to 50 people with the same push and a similar workload per person. Treating headcount as mass, roughly how long would the same change take, and what are two ways to speed it up?</p>
-<p><b>Real-life application (software engineering):</b> Migrating a small codebase to a new framework takes a weekend. Migrating a large monolith with many dependents, tests, and owners takes quarters. The mandate hasn't weakened, but the inertia (dependencies, coordination, legacy behavior) has grown. Teams respond by adding force (a deadline, executive sponsorship) or reducing mass (splitting the monolith, migrating one module at a time).</p>
-<p><b>2-minute exercise:</b> Pick one change you're stalling on. Write two lines:</p>
-<ul>
-<li>Force: what is actually pushing it (deadline, motivation, someone waiting)?</li>
-<li>Inertia: what makes it heavy (unclear steps, dependencies, old habits)?</li>
-</ul>
-<p>Then choose one way to cut the inertia by about half, such as a smaller first step or removing one dependency.</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>With a = F/m, 10x the mass at the same force gives about 1/10 the acceleration, so roughly 20 weeks (about 5 months) as a first estimate. Real teams differ, since coordination cost can make it worse. To speed it up: (1) add force, such as clear priority and dedicated focus; (2) cut mass, by splitting into small independent teams or modules so each moves like a 5-person team.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
