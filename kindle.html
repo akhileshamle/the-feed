@@ -23,7 +23,25 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sat 19 Dec, 06:05</p>
+<p class="when">Updated Sat 19 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Sat 19 Dec, 11:15</p>
+<h3>Saturday: Entropy and Stability (dS ≥ 0; d²U/dx² &gt; 0)</h3>
+<p><b>The idea:</b> Left alone, order decays: desks clutter, code rots, plans drift. Keeping things ordered costs energy, so maintenance is a recurring bill, not a one-off. A system is stable if a small push makes it roll back (like a marble in a bowl, d²U/dx² &gt; 0) and fragile if a small push sends it away (a marble on an upturned bowl).</p>
+<p><b>Question for today:</b> Think of one routine or system you rely on. What is the "maintenance energy" it quietly needs each week, and is it a bowl or an upturned bowl: after a small disruption, does it recover by itself?</p>
+<p><b>Application (software engineering):</b> A codebase with no refactoring, dependency updates or test upkeep drifts toward disorder; each unpatched library and flaky test adds entropy. A stable team has a bowl-shaped setup: a failing build is noticed and fixed within hours. A fragile one depends on one person remembering to run a manual deploy step.</p>
+<p><b>2-minute exercise:</b></p>
+<ol>
+<li>Pick one routine (sleep, a budget, a deploy process, an inbox).</li>
+<li>Write down the one small disruption most likely to hit it (a late night, a surprise bill, a sick teammate).</li>
+<li>Mark it <b>bowl</b> or <b>upturned bowl</b>.</li>
+<li>If upturned, write one cheap fix that adds a restoring force (an automatic transfer, a checklist, a backup person).</li>
+</ol>
+<p>Log it: date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>Example: my weekly budget. Maintenance energy is about 15 minutes on Sunday categorizing spending; skip it for a month and the numbers are unreadable. A surprise £200 bill with no buffer pushes me into overdraft and I stop tracking, so it's an upturned bowl. The fix is an automatic monthly transfer into a small buffer account, which gives a restoring force, so a shock gets absorbed and the routine returns to normal without extra effort.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Sat 19 Dec, 06:05</p>
 <h3>Saturday: Mobile system design, offline mutation outbox</h3>
@@ -86,35 +104,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>Cups per week: 750,000 × 7 = <b>5,250,000 (about 5 million)</b></li>
 <li>Check: 750,000 ÷ 1,000 cafés = 750 cups per café per day. Over 10 hours that is 75 cups/hour, more than one a minute, which is high for a small café. So either many cups come from other sources (offices, chains with higher volume) or the 1-in-4 and 1.5 guesses are too generous. Cutting the share to 1 in 8 gives about 375 cups per café per day, which is more plausible.</li>
 </ul>
-<hr>
-<h2>ios</h2>
-<p class="when">Fri 18 Dec, 01:34</p>
-<h3>Thursday: Architecture and testing</h3>
-<p><b>Why it matters:</b> In a large modular app, dependency shape decides incremental build time, test isolation, and how many teams are blocked by one change. A bad boundary turns a one-line edit into a 15-minute CI rebuild across dozens of targets.</p>
-<p><b>Scenario:</b> Your app has 40 SPM feature modules, all depending on <code>Core</code>, which holds networking, analytics, feature flags, and shared models. Any edit to <code>Core</code> rebuilds and retests everything, and PR CI has gone from 6 to 22 minutes. You have one quarter, no big-bang rewrite, and feature teams must keep shipping.</p>
-<p><b>Recall first:</b></p>
-<ol>
-<li>What actually causes the rebuild cascade: the dependency edge itself, or interface changes?</li>
-<li>What would you do, and why?</li>
-<li>How do you keep feature tests fast and hermetic after the change?</li>
-</ol>
-<p>---</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Split <code>Core</code> into small, stable <i>interface</i> modules (<code>AnalyticsAPI</code>, <code>NetworkingAPI</code>, <code>FlagsAPI</code>) that hold only protocols and value types. Put the implementations in separate modules that only the app target (the composition root) imports. Features depend on interfaces only and get concrete types through injection. Migrate one capability at a time, starting with the one that churns most.</p>
-<pre>// AnalyticsAPI (rarely changes)
-public protocol AnalyticsTracking: Sendable {
-    func track(_ event: AnalyticsEvent)
-}
-// Feature tests use a spy and never link the real SDK.</pre>
-<p><b>Rejected alternatives:</b></p>
-<ul>
-<li><b>Protocols inside <code>Core</code>:</b> the edge stays, so any <code>Core</code> edit still invalidates every dependent.</li>
-<li><b><code>internal import</code> / <code>@_implementationOnly</code> alone:</b> this hides transitive symbols but does not stop recompiles when <code>Core</code>'s public surface changes.</li>
-<li><b>Dynamic frameworks:</b> these help link time, not compile invalidation, and they cost launch time.</li>
-</ul>
-<p><b>Main risk:</b> The number of modules grows quickly, along with wiring boilerplate in the composition root. Without ownership and lint rules that block feature-to-implementation imports, the graph decays back into a hub.</p>
-<p><b>Common mistake:</b> Putting fast-changing shared models or DTOs into the interface modules. The modules stop being stable, and the cascade comes back under a new name.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
