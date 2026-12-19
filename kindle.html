@@ -23,7 +23,36 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sat 19 Dec, 11:25</p>
+<p class="when">Updated Sat 19 Dec, 14:00</p>
+<h2>dsa</h2>
+<p class="when">Sat 19 Dec, 14:00</p>
+<h3>Saturday: Graphs (BFS/DFS, union-find, topological sort)</h3>
+<p><b>When to reach for it:</b> Use it when items are linked by pairwise relationships and you need connectivity, ordering, or shortest hops.</p>
+<p><b>Problem: Redundant Connection.</b> You are given <code>n</code> nodes labeled 1..n and a list of undirected edges that forms a tree plus one extra edge. Return the extra edge, the one whose removal leaves a tree. If several qualify, return the one that appears last in the input.</p>
+<p>Example: <code>edges = [[1,2],[1,3],[2,3]]</code> → <code>[2,3]</code></p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force?</li>
+<li>What is the key observation?</li>
+<li>What complexity should you aim for?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> Brute force: for each edge, from last to first, remove it and check with DFS whether the graph is still connected and acyclic. That costs O(n²). The key observation is that the extra edge is the first one that connects two nodes already in the same component. Union-find tracks components. Process the edges in order, and if both endpoints already share a root, that edge closes a cycle, so return it. With path compression and union by size, each operation is near-constant time.</p>
+<pre>parent[i] = i for i in 1..n
+find(x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]   # path halving
+        x = parent[x]
+    return x
+
+for (a, b) in edges:
+    ra, rb = find(a), find(b)
+    if ra == rb: return [a, b]
+    parent[ra] = rb</pre>
+<p><b>Time:</b> O(n · α(n)), effectively O(n). <b>Space:</b> O(n).</p>
+<p>The same idea applies outside code. Whenever you add a link to a network (a dependency, a reporting line, a payment route), a link between two things already connected creates a cycle.</p>
+<hr>
 <h2>math</h2>
 <p class="when">Sat 19 Dec, 11:25</p>
 <h3>Saturday: the 37% rule for one-way choices</h3>
@@ -78,42 +107,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <hr class="ans">
 <h3>Answer</h3>
 <p>Example: my weekly budget. Maintenance energy is about 15 minutes on Sunday categorizing spending; skip it for a month and the numbers are unreadable. A surprise £200 bill with no buffer pushes me into overdraft and I stop tracking, so it's an upturned bowl. The fix is an automatic monthly transfer into a small buffer account, which gives a restoring force, so a shock gets absorbed and the routine returns to normal without extra effort.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Sat 19 Dec, 06:05</p>
-<h3>Saturday: Mobile system design, offline mutation outbox</h3>
-<p><b>Why this matters:</b> Field and logistics apps rarely lose writes to server bugs. They lose them to app termination, flaky radios, and retries that apply twice. A durable, idempotent outbox decides whether you ship "eventually consistent" or silent data loss and duplicate invoices.</p>
-<p><b>Scenario:</b> Technicians close jobs offline. They edit line items, capture 30–200 photos, collect a signature, then tap "Complete." The backend rejects "Complete" unless every photo is attached. The OS often kills the app mid-upload in basements with no signal. You can't add a sync protocol to the backend this quarter, but you can require a request header.</p>
-<p><b>Recall first:</b></p>
-<ol>
-<li>Where does the mutation queue live, and what survives process death?</li>
-<li>How do you stop a retried upload or "Complete" from applying twice?</li>
-<li>What would you do and why, given that "Complete" depends on all photos?</li>
-</ol>
-<p>---</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Use a persisted outbox in SQLite/GRDB with these parts:</p>
-<ul>
-<li>Each mutation gets a client UUID, fixed at enqueue, sent as <code>Idempotency-Key</code>.</li>
-<li>Explicit dependencies: "Complete" waits on the photo and signature rows.</li>
-<li>Photos upload as background <code>URLSession</code> file uploads, with the outbox ID in <code>taskDescription</code>.</li>
-<li>On relaunch or <code>handleEventsForBackgroundURLSession</code>, check <code>getAllTasks()</code> against the outbox before scheduling new work, so no row runs twice.</li>
-</ul>
-<pre>struct Mutation: Codable {
-    let id: UUID          // idempotency key, set once
-    let kind: Kind
-    let dependsOn: [UUID]
-    var attempts: Int
-}</pre>
-<p><b>Rejected:</b></p>
-<ul>
-<li>An in-memory queue dies with the process.</li>
-<li>One giant multipart "complete job" request restarts from zero on every failure and gives no partial progress.</li>
-<li>CRDT or delta sync needs backend changes you can't make this quarter.</li>
-</ul>
-<p><b>Main risk:</b> The server must keep idempotency keys longer than your longest realistic offline period. If it doesn't, a week-old replay creates duplicates. Agree on that retention window explicitly.</p>
-<p><b>Common mistake:</b> Generating the idempotency key at send time instead of enqueue time. Every retry then looks like a new request, which defeats the scheme.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
