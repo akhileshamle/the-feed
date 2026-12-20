@@ -23,7 +23,28 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sun 20 Dec, 06:05</p>
+<p class="when">Updated Sun 20 Dec, 11:15</p>
+<h2>physics</h2>
+<p class="when">Sun 20 Dec, 11:15</p>
+<h3>Sunday: Signal vs. Noise (σ/√N) + Weekly Review</h3>
+<p><b>The idea:</b> Any single measurement mixes a real effect with random scatter. Averaging N independent measurements shrinks the scatter by √N, so the signal gets clearer. But to halve the noise you need four times the data, and averaging does nothing against bias that is the same every time.</p>
+<p><b>Question:</b> A feature's daily signup count averages 100 with a day-to-day standard deviation of 20. Yesterday it was 130. Is that a real change? And how many days of data would you need to detect a true shift of 5 signups/day?</p>
+<p><b>Weekly recap (Mon–Sat):</b></p>
+<ul>
+<li><b>Mon, Fermi:</b> Size it to the nearest power of ten by multiplying rough factors.</li>
+<li><b>Tue, Dimensional analysis:</b> Check the units on both sides before trusting a claim.</li>
+<li><b>Wed, Conservation:</b> Ask "where did it go?" for time, money, attention.</li>
+<li><b>Thu, F = ma:</b> Find the force and the inertia in any change.</li>
+<li><b>Fri, Feedback:</b> k&gt;0 compounds, k&lt;0 stabilizes.</li>
+<li><b>Sat, Entropy and stability:</b> Order decays without maintenance; ask if a routine is robust or fragile.</li>
+</ul>
+<p><b>Which one did I actually use this week?</b></p>
+<p><b>2-minute exercise:</b> Pick one number you track (steps, spending, mood, build time). Write down its last 7 values, compute the average and the rough spread. Mark whether your most recent value sits within one spread of the average.</p>
+<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p>130 is (130 − 100)/20 = 1.5σ from the mean, which happens by chance roughly 1 day in 15 on the high side, so it is not strong evidence of a change. For a shift of 5, you need the standard error σ/√N to be about 2.5 or less (half the shift), so √N ≥ 20/2.5 = 8, giving N ≈ 64 days. For a more confident call (shift = 2 standard errors), the same logic applies, so plan for roughly two months of data.</p>
+<hr>
 <h2>ios</h2>
 <p class="when">Sun 20 Dec, 06:05</p>
 <h3>Sunday: Engineering judgment (code review under release pressure)</h3>
@@ -76,43 +97,6 @@ for (a, b) in edges:
     parent[ra] = rb</pre>
 <p><b>Time:</b> O(n · α(n)), effectively O(n). <b>Space:</b> O(n).</p>
 <p>The same idea applies outside code. Whenever you add a link to a network (a dependency, a reporting line, a payment route), a link between two things already connected creates a cycle.</p>
-<hr>
-<h2>math</h2>
-<p class="when">Sat 19 Dec, 11:25</p>
-<h3>Saturday: the 37% rule for one-way choices</h3>
-<p>When you must accept or reject options one at a time and can't go back, look at the first 37% without choosing any. Then take the first option that beats everything you saw in that window.</p>
-<p><b>Problem:</b> You are interviewing 25 candidates for a backend role, one per day. You must give an offer or a rejection at the end of each interview, and a rejected candidate is gone. The first 9 interviews are done, and the best score among them was 78. Scores for the next candidates are:</p>
-<ul>
-<li>#10: 72</li>
-<li>#11: 78</li>
-<li>#12: 75</li>
-<li>#13: 83</li>
-<li>#14: 90</li>
-</ul>
-<ol>
-<li>How many candidates should you interview without hiring, in total?</li>
-<li>Whom do you hire?</li>
-</ol>
-<p><b>Try it first:</b></p>
-<ul>
-<li>Multiply 25 by 0.37 and round to a whole person.</li>
-<li>Your benchmark is the best score in the observation window only.</li>
-<li>Does "beats" include a tie?</li>
-</ul>
-<p><b>Why it matters:</b> The same rule applies to apartment hunts, job offers and vendor bids, where you can't recall a rejected option. It turns "when do I stop looking?" into a concrete cutoff, and it gives about a 37% chance of landing the single best option.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ol>
-<li>25 × 0.37 = 9.25, so observe the first <b>9</b> candidates and hire none of them. The benchmark is their best score, 78.</li>
-<li>Take the first candidate who is strictly better than 78:</li>
-</ol>
-<ul>
-<li>#10 (72): no.</li>
-<li>#11 (78): tie, not better, so no.</li>
-<li>#12 (75): no.</li>
-<li>#13 (83): yes.</li>
-</ul>
-<p>Hire <b>#13 (83)</b>. You never see #14 (90), because the rule accepts the first candidate who clears the benchmark. That is the cost of the rule, which finds the best option only about 37% of the time.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
