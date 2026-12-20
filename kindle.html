@@ -23,7 +23,31 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sat 19 Dec, 14:00</p>
+<p class="when">Updated Sun 20 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Sun 20 Dec, 06:05</p>
+<h3>Sunday: Engineering judgment (code review under release pressure)</h3>
+<p><b>Why this matters:</b> Review is where irreversible changes, like on-device schema migrations, either get caught or ship to millions of devices. How a senior handles a bad PR shapes both release risk and how fast the author grows.</p>
+<p><b>Scenario:</b> A mid-level engineer opens a 1,800-line PR. It adds the new "Saved Collections" feature and also refactors the persistence layer: a new Core Data model version, a lightweight migration, and a rewritten repository protocol. The release branch cuts in three days. Product has announced the feature. CI is green, and the author is proud of the cleanup.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>What is the single highest-risk element in this PR, and why is it different in kind from the rest?</li>
+<li>What review outcomes are available besides "approve" and "request changes"?</li>
+<li>What would you do and why?</li>
+</ol>
+<p>---</p>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Ask for a split before any line-level review. Land the feature on the existing persistence layer behind a remote flag for this release. Move the model version and repository refactor into a follow-up PR with a migration test against real production-shaped stores. Offer a 30-minute pairing call to do the split together, so the author keeps momentum and learns the reasoning.</p>
+<p><b>Rejected alternatives:</b></p>
+<ul>
+<li><i>Approve with nits:</i> green CI says nothing about migrating stores created by app versions three releases old.</li>
+<li><i>Block outright:</i> misses a committed date and teaches the author nothing about scoping.</li>
+<li><i>Rewrite it yourself:</i> fast, but it removes their ownership and skips the mentoring.</li>
+</ul>
+<p><b>Main risk:</b> The schema migration is the one change you cannot roll back. A flag can hide a feature, but it cannot un-migrate a store on a user's device. If the split is impossible, require a migration test fixture and a staged rollout with crash-rate gating before approval.</p>
+<p><b>Common mistake:</b> Leaving 60 style comments first. The structural objection then gets buried, the author spends two days on naming, and the dangerous change merges anyway.</p>
+<hr>
 <h2>dsa</h2>
 <p class="when">Sat 19 Dec, 14:00</p>
 <h3>Saturday: Graphs (BFS/DFS, union-find, topological sort)</h3>
@@ -89,24 +113,6 @@ for (a, b) in edges:
 <li>#13 (83): yes.</li>
 </ul>
 <p>Hire <b>#13 (83)</b>. You never see #14 (90), because the rule accepts the first candidate who clears the benchmark. That is the cost of the rule, which finds the best option only about 37% of the time.</p>
-<hr>
-<h2>physics</h2>
-<p class="when">Sat 19 Dec, 11:15</p>
-<h3>Saturday: Entropy and Stability (dS ≥ 0; d²U/dx² &gt; 0)</h3>
-<p><b>The idea:</b> Left alone, order decays: desks clutter, code rots, plans drift. Keeping things ordered costs energy, so maintenance is a recurring bill, not a one-off. A system is stable if a small push makes it roll back (like a marble in a bowl, d²U/dx² &gt; 0) and fragile if a small push sends it away (a marble on an upturned bowl).</p>
-<p><b>Question for today:</b> Think of one routine or system you rely on. What is the "maintenance energy" it quietly needs each week, and is it a bowl or an upturned bowl: after a small disruption, does it recover by itself?</p>
-<p><b>Application (software engineering):</b> A codebase with no refactoring, dependency updates or test upkeep drifts toward disorder; each unpatched library and flaky test adds entropy. A stable team has a bowl-shaped setup: a failing build is noticed and fixed within hours. A fragile one depends on one person remembering to run a manual deploy step.</p>
-<p><b>2-minute exercise:</b></p>
-<ol>
-<li>Pick one routine (sleep, a budget, a deploy process, an inbox).</li>
-<li>Write down the one small disruption most likely to hit it (a late night, a surprise bill, a sick teammate).</li>
-<li>Mark it <b>bowl</b> or <b>upturned bowl</b>.</li>
-<li>If upturned, write one cheap fix that adds a restoring force (an automatic transfer, a checklist, a backup person).</li>
-</ol>
-<p>Log it: date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>Example: my weekly budget. Maintenance energy is about 15 minutes on Sunday categorizing spending; skip it for a month and the numbers are unreadable. A surprise £200 bill with no buffer pushes me into overdraft and I stop tracking, so it's an upturned bowl. The fix is an automatic monthly transfer into a small buffer account, which gives a restoring force, so a shock gets absorbed and the routine returns to normal without extra effort.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
