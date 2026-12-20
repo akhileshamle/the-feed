@@ -23,7 +23,35 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sun 20 Dec, 11:15</p>
+<p class="when">Updated Sun 20 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Sun 20 Dec, 11:25</p>
+<h3>Sunday: Patterns (constant differences = linear, constant ratios = exponential)</h3>
+<p>If each step adds the same amount, growth is linear. If each step multiplies by the same factor, it is exponential, and it eventually outruns any linear trend.</p>
+<p><b>Problem:</b> Weekly requests to your new API were 800, 1,200, 1,800 and 2,700 over the first four weeks. Your server tops out at 20,000 requests per week. Assuming the pattern continues:</p>
+<ol>
+<li>Is it linear or exponential?</li>
+<li>In which week do requests first exceed capacity?</li>
+</ol>
+<p><b>Try it first:</b></p>
+<ul>
+<li>Subtract neighbouring weeks, then divide them. Which one comes out constant?</li>
+<li>Keep multiplying week by week until you pass 20,000. You don't need a formula.</li>
+<li>For contrast, how long would it take if growth were a steady +400 per week?</li>
+</ul>
+<p><b>Why it matters:</b> Mistaking exponential growth for linear (in users, costs, debt or infections) makes you badly underestimate how soon you hit a limit.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Differences: 400, 600, 900 (not constant). Ratios: 1,200/800 = 1.5, 1,800/1,200 = 1.5, 2,700/1,800 = 1.5 (constant). So it is exponential, with a ×1.5 factor per week.</li>
+<li>Week 5: 2,700 × 1.5 = 4,050</li>
+<li>Week 6: 6,075</li>
+<li>Week 7: 9,112.5</li>
+<li>Week 8: 13,668.75</li>
+<li>Week 9: 20,503, which exceeds 20,000. Capacity is first exceeded in <b>week 9</b>.</li>
+<li>Linear contrast: at +400 per week from 800, you'd need (20,000 − 800)/400 = 48 more weeks, reaching capacity around week 49. The exponential pattern gets there about 40 weeks sooner.</li>
+</ul>
+<hr>
 <h2>physics</h2>
 <p class="when">Sun 20 Dec, 11:15</p>
 <h3>Sunday: Signal vs. Noise (σ/√N) + Weekly Review</h3>
@@ -68,35 +96,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </ul>
 <p><b>Main risk:</b> The schema migration is the one change you cannot roll back. A flag can hide a feature, but it cannot un-migrate a store on a user's device. If the split is impossible, require a migration test fixture and a staged rollout with crash-rate gating before approval.</p>
 <p><b>Common mistake:</b> Leaving 60 style comments first. The structural objection then gets buried, the author spends two days on naming, and the dangerous change merges anyway.</p>
-<hr>
-<h2>dsa</h2>
-<p class="when">Sat 19 Dec, 14:00</p>
-<h3>Saturday: Graphs (BFS/DFS, union-find, topological sort)</h3>
-<p><b>When to reach for it:</b> Use it when items are linked by pairwise relationships and you need connectivity, ordering, or shortest hops.</p>
-<p><b>Problem: Redundant Connection.</b> You are given <code>n</code> nodes labeled 1..n and a list of undirected edges that forms a tree plus one extra edge. Return the extra edge, the one whose removal leaves a tree. If several qualify, return the one that appears last in the input.</p>
-<p>Example: <code>edges = [[1,2],[1,3],[2,3]]</code> → <code>[2,3]</code></p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force?</li>
-<li>What is the key observation?</li>
-<li>What complexity should you aim for?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force: for each edge, from last to first, remove it and check with DFS whether the graph is still connected and acyclic. That costs O(n²). The key observation is that the extra edge is the first one that connects two nodes already in the same component. Union-find tracks components. Process the edges in order, and if both endpoints already share a root, that edge closes a cycle, so return it. With path compression and union by size, each operation is near-constant time.</p>
-<pre>parent[i] = i for i in 1..n
-find(x):
-    while parent[x] != x:
-        parent[x] = parent[parent[x]]   # path halving
-        x = parent[x]
-    return x
-
-for (a, b) in edges:
-    ra, rb = find(a), find(b)
-    if ra == rb: return [a, b]
-    parent[ra] = rb</pre>
-<p><b>Time:</b> O(n · α(n)), effectively O(n). <b>Space:</b> O(n).</p>
-<p>The same idea applies outside code. Whenever you add a link to a network (a dependency, a reporting line, a payment route), a link between two things already connected creates a cycle.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
