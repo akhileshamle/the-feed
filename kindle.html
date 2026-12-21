@@ -23,7 +23,34 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 21 Dec, 11:25</p>
+<p class="when">Updated Mon 21 Dec, 14:00</p>
+<h2>dsa</h2>
+<p class="when">Mon 21 Dec, 14:00</p>
+<h3>Monday: Arrays and Hashing</h3>
+<p><b>When to reach for it:</b> When you need fast lookups of "have I seen this?" or "what is the sum/count over a range?" and a nested loop would be too slow.</p>
+<p><b>Problem: Subarray Sum Divisible by K</b> Given an integer array <code>nums</code> and an integer <code>k</code>, return the number of non-empty contiguous subarrays whose sum is divisible by <code>k</code>.</p>
+<p>Example: <code>nums = [4, 5, 0, -2, -3, 1]</code>, <code>k = 5</code> → <code>7</code></p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force, and what does it cost?</li>
+<li>What is the key observation connecting prefix sums and divisibility?</li>
+<li>What time and space should you target?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> The brute force checks every subarray's sum: O(n²) with a running sum, O(n³) if recomputed. Let <code>P[i]</code> be the prefix sum up to index i. A subarray (j, i] has sum divisible by k exactly when <code>P[i] % k == P[j] % k</code>. So count pairs of prefixes with equal remainders. Scan once, keep a hash map of remainder counts (seeded with remainder 0 → 1 for the empty prefix), and add the current remainder's count to the answer before incrementing it. Normalize negatives with <code>((s % k) + k) % k</code>, since some languages return negative remainders.</p>
+<pre>def subarrays_div_by_k(nums, k):
+    count = {0: 1}
+    s = 0
+    ans = 0
+    for x in nums:
+        s += x
+        r = ((s % k) + k) % k
+        ans += count.get(r, 0)
+        count[r] = count.get(r, 0) + 1
+    return ans</pre>
+<p><b>Complexity:</b> Time O(n). Space O(min(n, k)) for the remainder map.</p>
+<hr>
 <h2>math</h2>
 <p class="when">Mon 21 Dec, 11:25</p>
 <h3>Monday: Expected value</h3>
@@ -67,43 +94,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>N = 500,000 × 2 = <b>~1,000,000 cups/day</b></li>
 </ul>
 <p>Anything between 300,000 and 3 million is a good answer. The cups-per-drinker guess is the weakest one.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Mon 21 Dec, 06:05</p>
-<h3>Monday: Swift internals, noncopyable types vs class lifetimes</h3>
-<p><b>Why it matters:</b> Resource lifetimes tied to ARC end whenever the last retain is released, and a stray closure capture can delay that by seconds. In production that shows up as file-descriptor exhaustion, mmap pressure and jetsam kills that never reproduce locally.</p>
-<p><b>Scenario:</b> Your audio engine wraps <code>mmap</code>'d sample files in a <code>final class MappedRegion</code> that unmaps in <code>deinit</code>. Crash logs show <code>EMFILE</code> under heavy scrubbing, because completion handlers and a generic <code>Cache&lt;Key, Value&gt;</code> keep regions alive. A teammate proposes <code>struct MappedRegion: ~Copyable</code>. <b>Constraint:</b> the existing cache stores values in a <code>Dictionary</code>, and the playback pipeline is generic over <code>Sequence</code>. Neither accepts noncopyable elements.</p>
-<p><b>Recall first:</b></p>
-<ol>
-<li>What guarantees does <code>~Copyable</code> give that a class with <code>deinit</code> cannot?</li>
-<li>Where does a noncopyable type collide with stdlib generics, and how do you contain the blast radius?</li>
-<li>What would you do and why?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Adopt <code>~Copyable</code> for the region and give it a single owner (a small actor or a per-track owner struct). Change the cache to store metadata and keys rather than regions. Expose bytes only through a borrowing, scoped accessor, so callers can never hold the resource beyond their scope.</p>
-<p><b>Rejected:</b></p>
-<ul>
-<li><i>Class plus explicit <code>close()</code></i> relies on discipline and runtime asserts.</li>
-<li><i>Boxing the struct in a class to fit the cache</i> recreates the ARC problem.</li>
-<li><i>A pure <code>withRegion {}</code> API</i> works only when the lifetime is lexical, and scrubbing isn't.</li>
-</ul>
-<p><b>Main risk:</b> <code>borrowing</code> and <code>consuming</code> annotations spread across APIs. Draw the boundary early.</p>
-<p><b>Common mistake:</b> forgetting <code>discard self</code> in a consuming close, which causes a double <code>munmap</code> when <code>deinit</code> also runs.</p>
-<pre>struct MappedRegion: ~Copyable {
-  private let base: UnsafeMutableRawPointer
-  private let length: Int
-
-  borrowing func withBytes&lt;R&gt;(_ body: (UnsafeRawBufferPointer) throws -&gt; R) rethrows -&gt; R {
-    try body(UnsafeRawBufferPointer(start: base, count: length))
-  }
-  consuming func unmap() -&gt; Int32 {
-    let rc = munmap(base, length)
-    discard self          // suppress deinit
-    return rc
-  }
-  deinit { munmap(base, length) }
-}</pre>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
