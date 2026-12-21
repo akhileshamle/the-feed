@@ -23,7 +23,28 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 21 Dec, 11:15</p>
+<p class="when">Updated Mon 21 Dec, 11:25</p>
+<h2>math</h2>
+<p class="when">Mon 21 Dec, 11:25</p>
+<h3>Monday: Expected value</h3>
+<p>Expected value is the average result if you could repeat a choice many times. Multiply each outcome's payoff by its probability, then add them up.</p>
+<p><b>Problem:</b> You can spend 6 hours writing a freelance proposal. Your time is worth $85/hour. There is a 20% chance the client accepts and pays $4,000, a 30% chance they accept a reduced scope and pay $1,500, and otherwise you earn nothing. Is the proposal worth writing, judged by expected value?</p>
+<p><b>Try it first</b></p>
+<ul>
+<li>List all three outcomes and check that the probabilities add to 100%.</li>
+<li>Compute the expected payment before thinking about cost.</li>
+<li>Put your time on the same scale: what does 6 hours cost in dollars?</li>
+</ul>
+<p><b>Why it matters:</b> Most real choices (job applications, side projects, bets) have uncertain payoffs, and EV lets you compare them with a sure cost.</p>
+<hr class="ans">
+<h3>Answer</h3>
+<ul>
+<li>Probability of nothing: 100% − 20% − 30% = 50%</li>
+<li>EV of payment = 0.20 × 4,000 + 0.30 × 1,500 + 0.50 × 0 = 800 + 450 + 0 = <b>$1,250</b></li>
+<li>Cost of time = 6 × 85 = <b>$510</b></li>
+<li>Net EV = 1,250 − 510 = <b>+$740</b>, so the proposal is worth writing.</li>
+</ul>
+<hr>
 <h2>physics</h2>
 <p class="when">Mon 21 Dec, 11:15</p>
 <h3>Monday: Fermi Estimation (N = a × b × c …)</h3>
@@ -83,32 +104,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
   }
   deinit { munmap(base, length) }
 }</pre>
-<hr>
-<h2>dsa</h2>
-<p class="when">Sun 20 Dec, 14:00</p>
-<h3>Sunday: Dynamic Programming (1D)</h3>
-<p><b>When to reach for it:</b> When the best answer at position i depends on a small number of answers at earlier positions, and the same subproblems would otherwise be recomputed.</p>
-<p><b>Problem: Delete and Earn.</b> Given an array <code>nums</code>, you may pick any number <code>x</code> and earn <code>x</code> points, but then you must delete every <code>x-1</code> and <code>x+1</code> from the array. Picking <code>x</code> again (other copies of <code>x</code>) is allowed. Return the maximum points.</p>
-<p>Example: <code>nums = [2, 2, 3, 3, 3, 4]</code> → <code>9</code> (take all three 3s; 2s and 4s are deleted).</p>
-<p><b>Recall first</b> (answer before reading on):</p>
-<ol>
-<li>What is the brute force?</li>
-<li>What is the key observation that reduces this to a known 1D DP?</li>
-<li>What time and space should you aim for?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Approach:</b> Brute force tries every subset of distinct values, skipping neighbors, which is exponential. The key observation is that taking value <code>x</code> earns <code>x <i> count[x]</code> and forbids only <code>x-1</code> and <code>x+1</code>, so after bucketing by value it becomes House Robber on the value line: you can't take adjacent values. Let <code>points[v] = v </i> count[v]</code>. Then <code>dp[v] = max(dp[v-1], dp[v-2] + points[v])</code>, and only the last two states are needed.</p>
-<pre>def deleteAndEarn(nums):
-    m = max(nums)
-    points = [0] * (m + 1)
-    for x in nums:
-        points[x] += x
-    prev2, prev1 = 0, 0
-    for v in range(1, m + 1):
-        prev2, prev1 = prev1, max(prev1, prev2 + points[v])
-    return prev1</pre>
-<p><b>Complexity:</b> Time O(n + m), where m = max(nums). Space O(m) for the buckets (O(1) for the DP itself). If m is huge, sort the distinct values and only treat consecutive ones as conflicting, giving O(n log n) time.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
