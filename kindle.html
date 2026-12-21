@@ -23,7 +23,44 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Sun 20 Dec, 14:00</p>
+<p class="when">Updated Mon 21 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Mon 21 Dec, 06:05</p>
+<h3>Monday: Swift internals, noncopyable types vs class lifetimes</h3>
+<p><b>Why it matters:</b> Resource lifetimes tied to ARC end whenever the last retain is released, and a stray closure capture can delay that by seconds. In production that shows up as file-descriptor exhaustion, mmap pressure and jetsam kills that never reproduce locally.</p>
+<p><b>Scenario:</b> Your audio engine wraps <code>mmap</code>'d sample files in a <code>final class MappedRegion</code> that unmaps in <code>deinit</code>. Crash logs show <code>EMFILE</code> under heavy scrubbing, because completion handlers and a generic <code>Cache&lt;Key, Value&gt;</code> keep regions alive. A teammate proposes <code>struct MappedRegion: ~Copyable</code>. <b>Constraint:</b> the existing cache stores values in a <code>Dictionary</code>, and the playback pipeline is generic over <code>Sequence</code>. Neither accepts noncopyable elements.</p>
+<p><b>Recall first:</b></p>
+<ol>
+<li>What guarantees does <code>~Copyable</code> give that a class with <code>deinit</code> cannot?</li>
+<li>Where does a noncopyable type collide with stdlib generics, and how do you contain the blast radius?</li>
+<li>What would you do and why?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Adopt <code>~Copyable</code> for the region and give it a single owner (a small actor or a per-track owner struct). Change the cache to store metadata and keys rather than regions. Expose bytes only through a borrowing, scoped accessor, so callers can never hold the resource beyond their scope.</p>
+<p><b>Rejected:</b></p>
+<ul>
+<li><i>Class plus explicit <code>close()</code></i> relies on discipline and runtime asserts.</li>
+<li><i>Boxing the struct in a class to fit the cache</i> recreates the ARC problem.</li>
+<li><i>A pure <code>withRegion {}</code> API</i> works only when the lifetime is lexical, and scrubbing isn't.</li>
+</ul>
+<p><b>Main risk:</b> <code>borrowing</code> and <code>consuming</code> annotations spread across APIs. Draw the boundary early.</p>
+<p><b>Common mistake:</b> forgetting <code>discard self</code> in a consuming close, which causes a double <code>munmap</code> when <code>deinit</code> also runs.</p>
+<pre>struct MappedRegion: ~Copyable {
+  private let base: UnsafeMutableRawPointer
+  private let length: Int
+
+  borrowing func withBytes&lt;R&gt;(_ body: (UnsafeRawBufferPointer) throws -&gt; R) rethrows -&gt; R {
+    try body(UnsafeRawBufferPointer(start: base, count: length))
+  }
+  consuming func unmap() -&gt; Int32 {
+    let rc = munmap(base, length)
+    discard self          // suppress deinit
+    return rc
+  }
+  deinit { munmap(base, length) }
+}</pre>
+<hr>
 <h2>dsa</h2>
 <p class="when">Sun 20 Dec, 14:00</p>
 <h3>Sunday: Dynamic Programming (1D)</h3>
@@ -77,27 +114,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>Week 9: 20,503, which exceeds 20,000. Capacity is first exceeded in <b>week 9</b>.</li>
 <li>Linear contrast: at +400 per week from 800, you'd need (20,000 − 800)/400 = 48 more weeks, reaching capacity around week 49. The exponential pattern gets there about 40 weeks sooner.</li>
 </ul>
-<hr>
-<h2>physics</h2>
-<p class="when">Sun 20 Dec, 11:15</p>
-<h3>Sunday: Signal vs. Noise (σ/√N) + Weekly Review</h3>
-<p><b>The idea:</b> Any single measurement mixes a real effect with random scatter. Averaging N independent measurements shrinks the scatter by √N, so the signal gets clearer. But to halve the noise you need four times the data, and averaging does nothing against bias that is the same every time.</p>
-<p><b>Question:</b> A feature's daily signup count averages 100 with a day-to-day standard deviation of 20. Yesterday it was 130. Is that a real change? And how many days of data would you need to detect a true shift of 5 signups/day?</p>
-<p><b>Weekly recap (Mon–Sat):</b></p>
-<ul>
-<li><b>Mon, Fermi:</b> Size it to the nearest power of ten by multiplying rough factors.</li>
-<li><b>Tue, Dimensional analysis:</b> Check the units on both sides before trusting a claim.</li>
-<li><b>Wed, Conservation:</b> Ask "where did it go?" for time, money, attention.</li>
-<li><b>Thu, F = ma:</b> Find the force and the inertia in any change.</li>
-<li><b>Fri, Feedback:</b> k&gt;0 compounds, k&lt;0 stabilizes.</li>
-<li><b>Sat, Entropy and stability:</b> Order decays without maintenance; ask if a routine is robust or fragile.</li>
-</ul>
-<p><b>Which one did I actually use this week?</b></p>
-<p><b>2-minute exercise:</b> Pick one number you track (steps, spending, mood, build time). Write down its last 7 values, compute the average and the rough spread. Mark whether your most recent value sits within one spread of the average.</p>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<p>130 is (130 − 100)/20 = 1.5σ from the mean, which happens by chance roughly 1 day in 15 on the high side, so it is not strong evidence of a change. For a shift of 5, you need the standard error σ/√N to be about 2.5 or less (half the shift), so √N ≥ 20/2.5 = 8, giving N ≈ 64 days. For a more confident call (shift = 2 standard errors), the same logic applies, so plan for roughly two months of data.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
