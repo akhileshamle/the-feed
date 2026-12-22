@@ -23,7 +23,36 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Tue 22 Dec, 11:25</p>
+<p class="when">Updated Tue 22 Dec, 14:00</p>
+<h2>dsa</h2>
+<p class="when">Tue 22 Dec, 14:00</p>
+<h3>Tuesday: Two pointers and sliding window</h3>
+<p><b>When to reach for it:</b> When you scan a sequence for a contiguous range or a pair, and moving one end in a single direction lets you discard candidates without rechecking them.</p>
+<p><b>Problem: Longest substring with at most K distinct characters.</b> Given a string <code>s</code> and an integer <code>k</code>, return the length of the longest substring containing at most <code>k</code> distinct characters.</p>
+<p>Example: <code>s = "eceba"</code>, <code>k = 2</code> → <code>3</code> (substring <code>"ece"</code>).</p>
+<p><b>Recall first</b> (answer before reading on):</p>
+<ol>
+<li>What is the brute force, and what does it cost?</li>
+<li>What key observation lets you avoid re-examining substrings?</li>
+<li>What time and space should you aim for?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Approach:</b> The brute force checks every substring and counts its distinct characters, which is O(n²) or O(n³). The key observation is that if a window has more than <code>k</code> distinct characters, extending it further can never fix it, so you only need to shrink from the left. Keep a window <code>[l, r]</code> and a count map of characters in it. Extend <code>r</code> each step, and while the distinct count exceeds <code>k</code>, advance <code>l</code> and decrement counts (removing keys that hit zero). Record the window length after each step.</p>
+<pre>def longest_k_distinct(s, k):
+    counts = {}
+    l = best = 0
+    for r, ch in enumerate(s):
+        counts[ch] = counts.get(ch, 0) + 1
+        while len(counts) &gt; k:
+            counts[s[l]] -= 1
+            if counts[s[l]] == 0:
+                del counts[s[l]]
+            l += 1
+        best = max(best, r - l + 1)
+    return best</pre>
+<p><b>Complexity:</b> Time O(n), since each index enters and leaves the window at most once. Space O(k) for the count map (bounded by the alphabet size).</p>
+<hr>
 <h2>math</h2>
 <p class="when">Tue 22 Dec, 11:25</p>
 <h3>Tuesday: Bayes (posterior odds = prior odds × likelihood ratio)</h3>
@@ -69,47 +98,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>If $40 is lifetime value: $200,000 is total future revenue, not a monthly figure.</li>
 </ul>
 <p>Ask which period the $40 covers before trusting the total.</p>
-<hr>
-<h2>ios</h2>
-<p class="when">Tue 22 Dec, 06:05</p>
-<h3>Tuesday: Concurrency – Shared In-Flight Work vs. Per-Caller Cancellation</h3>
-<p>Actors serialize access but not logic: every <code>await</code> is a suspension point where invariants can break, so "check-then-await-then-write" code duplicates work under load. At scale this shows up as request storms, wasted bandwidth and caches overwritten with stale results.</p>
-<p><b>Scenario:</b> An <code>actor ThumbnailStore</code> serves a feed. Fast scrolling sends 5–10 concurrent requests for the same URL, and profiling shows duplicate downloads. Constraint: cells cancel their tasks on reuse, and one cell cancelling must not kill a download other cells are still awaiting. You can't block the actor or hold a lock across <code>await</code>.</p>
-<p><b>Recall first</b></p>
-<ol>
-<li>Why does <code>if cache[url] == nil { cache[url] = await fetch(url) }</code> still duplicate work inside an actor?</li>
-<li>How do you dedupe, and what happens to cancellation when several callers share one task?</li>
-<li>What would you do and why?</li>
-</ol>
-<hr class="ans">
-<h3>Answer</h3>
-<p><b>Decision:</b> Before the first <code>await</code>, store an in-flight <code>Task</code> per key. Callers await its <code>value</code>. Track the number of waiters, and cancel the shared task only when the last waiter leaves. Use <code>withTaskCancellationHandler</code> to detect when an individual caller is cancelled.</p>
-<pre>actor ThumbnailStore {
-  private var inFlight: [URL: (task: Task&lt;UIImage, Error&gt;, waiters: Int)] = [:]
-
-  func image(for url: URL) async throws -&gt; UIImage {
-    if inFlight[url] == nil {
-      inFlight[url] = (Task { try await Self.download(url) }, 0)
-    }
-    inFlight[url]!.waiters += 1
-    let task = inFlight[url]!.task
-    defer { release(url) }
-    return try await withTaskCancellationHandler {
-      try await task.value
-    } onCancel: {
-      Task { await self.release(url, cancelled: true) }
-    }
-  }
-}</pre>
-<p><b>Rejected:</b></p>
-<ul>
-<li><b>Plain completed-value cache:</b> It doesn't dedupe concurrent misses.</li>
-<li><b>Locks or semaphores across <code>await</code>:</b> They risk deadlock and thread starvation.</li>
-<li><b>Cancelling the shared task whenever any caller cancels:</b> This breaks the other waiters.</li>
-<li><b>Never cancelling:</b> This wastes bandwidth during fast scrolls.</li>
-</ul>
-<p><b>Main risk:</b> Waiter bookkeeping races. The <code>onCancel</code> handler runs synchronously off the actor, so it has to hop onto the actor, and double-decrement bugs are easy to introduce. On error, remove the entry so failures aren't cached forever.</p>
-<p><b>Common mistake:</b> Assuming actor isolation makes the method atomic. State read before an <code>await</code> must be re-validated after it.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
