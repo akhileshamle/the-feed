@@ -23,7 +23,48 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 </head>
 <body>
 <h1>The Feed</h1>
-<p class="when">Updated Mon 21 Dec, 14:00</p>
+<p class="when">Updated Tue 22 Dec, 06:05</p>
+<h2>ios</h2>
+<p class="when">Tue 22 Dec, 06:05</p>
+<h3>Tuesday: Concurrency – Shared In-Flight Work vs. Per-Caller Cancellation</h3>
+<p>Actors serialize access but not logic: every <code>await</code> is a suspension point where invariants can break, so "check-then-await-then-write" code duplicates work under load. At scale this shows up as request storms, wasted bandwidth and caches overwritten with stale results.</p>
+<p><b>Scenario:</b> An <code>actor ThumbnailStore</code> serves a feed. Fast scrolling sends 5–10 concurrent requests for the same URL, and profiling shows duplicate downloads. Constraint: cells cancel their tasks on reuse, and one cell cancelling must not kill a download other cells are still awaiting. You can't block the actor or hold a lock across <code>await</code>.</p>
+<p><b>Recall first</b></p>
+<ol>
+<li>Why does <code>if cache[url] == nil { cache[url] = await fetch(url) }</code> still duplicate work inside an actor?</li>
+<li>How do you dedupe, and what happens to cancellation when several callers share one task?</li>
+<li>What would you do and why?</li>
+</ol>
+<hr class="ans">
+<h3>Answer</h3>
+<p><b>Decision:</b> Before the first <code>await</code>, store an in-flight <code>Task</code> per key. Callers await its <code>value</code>. Track the number of waiters, and cancel the shared task only when the last waiter leaves. Use <code>withTaskCancellationHandler</code> to detect when an individual caller is cancelled.</p>
+<pre>actor ThumbnailStore {
+  private var inFlight: [URL: (task: Task&lt;UIImage, Error&gt;, waiters: Int)] = [:]
+
+  func image(for url: URL) async throws -&gt; UIImage {
+    if inFlight[url] == nil {
+      inFlight[url] = (Task { try await Self.download(url) }, 0)
+    }
+    inFlight[url]!.waiters += 1
+    let task = inFlight[url]!.task
+    defer { release(url) }
+    return try await withTaskCancellationHandler {
+      try await task.value
+    } onCancel: {
+      Task { await self.release(url, cancelled: true) }
+    }
+  }
+}</pre>
+<p><b>Rejected:</b></p>
+<ul>
+<li><b>Plain completed-value cache:</b> It doesn't dedupe concurrent misses.</li>
+<li><b>Locks or semaphores across <code>await</code>:</b> They risk deadlock and thread starvation.</li>
+<li><b>Cancelling the shared task whenever any caller cancels:</b> This breaks the other waiters.</li>
+<li><b>Never cancelling:</b> This wastes bandwidth during fast scrolls.</li>
+</ul>
+<p><b>Main risk:</b> Waiter bookkeeping races. The <code>onCancel</code> handler runs synchronously off the actor, so it has to hop onto the actor, and double-decrement bugs are easy to introduce. On error, remove the entry so failures aren't cached forever.</p>
+<p><b>Common mistake:</b> Assuming actor isolation makes the method atomic. State read before an <code>await</code> must be re-validated after it.</p>
+<hr>
 <h2>dsa</h2>
 <p class="when">Mon 21 Dec, 14:00</p>
 <h3>Monday: Arrays and Hashing</h3>
@@ -71,29 +112,6 @@ blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #000; }
 <li>Cost of time = 6 × 85 = <b>$510</b></li>
 <li>Net EV = 1,250 − 510 = <b>+$740</b>, so the proposal is worth writing.</li>
 </ul>
-<hr>
-<h2>physics</h2>
-<p class="when">Mon 21 Dec, 11:15</p>
-<h3>Monday: Fermi Estimation (N = a × b × c …)</h3>
-<p>Break a question you can't answer into pieces you can guess, then multiply. Errors in your guesses tend to cancel, so the result usually lands within a factor of 10. You are after the order of magnitude, not the exact number.</p>
-<p><b>Question:</b> How many cups of coffee does a city of 1 million people drink in a day?</p>
-<p><b>Application (money):</b> Before paying for a subscription, estimate its yearly cost and its real use. A $15/month tool is $180/year. If you use it 2 times a month, that is about $7.50 per use. Compare that to the alternative.</p>
-<p><b>2-minute exercise:</b> Estimate how many emails you receive per year.</p>
-<ul>
-<li>Emails per day: ?</li>
-<li>Days per year: ~250 working days</li>
-<li>Multiply, then round to one significant figure.</li>
-<li>Then say which guess you trust least.</li>
-</ul>
-<p><b>Log it:</b> date, concept, my answer, what I applied.</p>
-<hr class="ans">
-<h3>Answer</h3>
-<ul>
-<li>People who drink coffee: ~50% of 1,000,000 = 500,000</li>
-<li>Cups per drinker per day: ~2</li>
-<li>N = 500,000 × 2 = <b>~1,000,000 cups/day</b></li>
-</ul>
-<p>Anything between 300,000 and 3 million is a good answer. The cups-per-drinker guess is the weakest one.</p>
 <p class="foot"><a href="index.html">Full feed</a></p>
 </body>
 </html>
